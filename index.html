@@ -1,0 +1,1386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Christmas Bunotan — Mystery Gift Box Draw</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-deep: #071915;
+      --bg-card: #0c2620;
+      --gold-light: #fde68a;
+      --gold-main: #f59e0b;
+      --gold-dark: #b45309;
+      --crimson: #dc2626;
+      --crimson-dark: #991b1b;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: var(--bg-deep);
+      color: #f8fafc;
+      background-image:
+        radial-gradient(circle at 15% 15%, rgba(220, 38, 38, 0.14) 0%, transparent 45%),
+        radial-gradient(circle at 85% 20%, rgba(245, 158, 11, 0.14) 0%, transparent 45%),
+        radial-gradient(circle at 50% 85%, rgba(16, 185, 129, 0.12) 0%, transparent 50%);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .font-festive {
+      font-family: 'Cinzel', serif;
+    }
+
+    /* Subtle Falling Snowflakes */
+    .snowflake {
+      position: fixed;
+      top: -10px;
+      color: rgba(255, 255, 255, 0.28);
+      user-select: none;
+      pointer-events: none;
+      z-index: 1;
+      animation: fall linear infinite;
+    }
+
+    @keyframes fall {
+      0% { transform: translateY(-10vh) rotate(0deg); }
+      100% { transform: translateY(110vh) rotate(360deg); }
+    }
+
+    /* 3D / CSS Mystery Gift Box Animations */
+    .gift-stage {
+      perspective: 900px;
+    }
+
+    .gift-box-wrapper {
+      position: relative;
+      width: 170px;
+      height: 170px;
+      margin: 0 auto;
+      transform-style: preserve-3d;
+      transition: transform 0.4s ease;
+    }
+
+    .gift-box-wrapper.shaking {
+      animation: boxShake 0.65s cubic-bezier(.36,.07,.19,.97) infinite;
+    }
+
+    @keyframes boxShake {
+      0%, 100% { transform: rotate(0deg) scale(1); }
+      15% { transform: rotate(-6deg) scale(1.03); }
+      30% { transform: rotate(6deg) scale(1.05); }
+      45% { transform: rotate(-5deg) scale(1.06); }
+      60% { transform: rotate(5deg) scale(1.05); }
+      75% { transform: rotate(-3deg) scale(1.03); }
+    }
+
+    .gift-lid {
+      position: absolute;
+      top: 18px;
+      left: 10px;
+      width: 150px;
+      height: 36px;
+      background: linear-gradient(135deg, #ef4444, #991b1b);
+      border: 2px solid #fbbf24;
+      border-radius: 10px;
+      z-index: 20;
+      box-shadow: 0 10px 20px rgba(0,0,0,0.45);
+      transition: transform 0.8s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.6s ease;
+    }
+
+    .gift-lid::before {
+      content: '';
+      position: absolute;
+      left: 50%;
+      top: 0;
+      transform: translateX(-50%);
+      width: 26px;
+      height: 100%;
+      background: linear-gradient(180deg, #fde68a, #d97706);
+    }
+
+    /* Ribbon Bow */
+    .gift-bow {
+      position: absolute;
+      top: -18px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 54px;
+      height: 22px;
+      z-index: 21;
+    }
+    .gift-bow::before, .gift-bow::after {
+      content: '';
+      position: absolute;
+      width: 26px;
+      height: 22px;
+      border: 4px solid #fbbf24;
+      border-radius: 50% 50% 0 50%;
+      background: #f59e0b;
+    }
+    .gift-bow::before { left: 0; transform: rotate(-15deg); }
+    .gift-bow::after { right: 0; border-radius: 50% 50% 50% 0; transform: rotate(15deg); }
+
+    .gift-base {
+      position: absolute;
+      top: 52px;
+      left: 18px;
+      width: 134px;
+      height: 106px;
+      background: linear-gradient(160deg, #dc2626, #7f1d1d);
+      border: 2px solid #f59e0b;
+      border-radius: 0 0 14px 14px;
+      z-index: 15;
+      box-shadow: 0 20px 35px rgba(0, 0, 0, 0.6), inset 0 4px 12px rgba(255,255,255,0.15);
+      overflow: hidden;
+    }
+
+    .gift-base::before {
+      content: '';
+      position: absolute;
+      left: 50%;
+      top: 0;
+      transform: translateX(-50%);
+      width: 26px;
+      height: 100%;
+      background: linear-gradient(180deg, #fcd34d, #b45309);
+    }
+
+    /* Golden Burst Glow inside open box */
+    .gift-glow {
+      position: absolute;
+      top: 38px;
+      left: 50%;
+      transform: translateX(-50%) scale(0.3);
+      width: 120px;
+      height: 60px;
+      background: radial-gradient(circle, rgba(253, 224, 71, 0.9) 0%, rgba(245, 158, 11, 0) 70%);
+      opacity: 0;
+      z-index: 16;
+      pointer-events: none;
+      transition: all 0.7s ease;
+    }
+
+    .gift-box-wrapper.opened .gift-glow {
+      opacity: 1;
+      transform: translateX(-50%) scale(1.4);
+    }
+
+    /* Opened State */
+    .gift-box-wrapper.opened .gift-lid {
+      transform: translateY(-78px) rotate(-18deg) scale(0.92);
+      opacity: 0.22;
+    }
+
+    .reveal-card-rise {
+      animation: cardRise 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes cardRise {
+      0% {
+        opacity: 0;
+        transform: translateY(35px) scale(0.85);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .glow-gold {
+      box-shadow: 0 0 30px rgba(245, 158, 11, 0.22), 0 12px 32px rgba(0, 0, 0, 0.45);
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #071915; }
+    ::-webkit-scrollbar-thumb { background: #1e4d40; border-radius: 9999px; }
+  </style>
+</head>
+<body class="antialiased selection:bg-amber-500 selection:text-slate-950">
+
+  <!-- Decorative Snow Container -->
+  <div id="snow-container" aria-hidden="true"></div>
+
+  <!-- Confetti Canvas -->
+  <canvas id="confetti-canvas" class="fixed inset-0 pointer-events-none z-50"></canvas>
+
+  <!-- Toast Notification Banner -->
+  <div id="toast" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 hidden max-w-md w-[92%] px-4 py-3 rounded-xl shadow-2xl border text-sm font-medium transition-all duration-300 flex items-center gap-2.5">
+    <span id="toast-icon">✨</span>
+    <span id="toast-msg">Message</span>
+  </div>
+
+  <!-- Main App Wrapper -->
+  <div class="relative z-10 max-w-3xl mx-auto px-4 py-6 sm:py-10">
+
+    <!-- Top Header & Mode Switcher -->
+    <header class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8 pb-5 border-b border-emerald-800/60">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-amber-400 via-amber-500 to-red-600 flex items-center justify-center text-2xl shadow-lg shadow-amber-500/20">
+          🎁
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="text-[11px] uppercase tracking-[0.2em] text-amber-400 font-bold">Holiday Secret Draw</span>
+            <span id="sync-status-badge" class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-950 border border-emerald-700/80 text-emerald-300 font-semibold">
+              ● Live
+            </span>
+          </div>
+          <h1 id="header-event-title" class="font-festive text-xl sm:text-2xl font-bold text-white tracking-wide">
+            Christmas Bunotan
+          </h1>
+        </div>
+      </div>
+
+      <nav class="flex items-center gap-2 self-start sm:self-auto">
+        <button id="nav-draw-btn" type="button" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-800/80 text-amber-200 border border-amber-400/30 hover:bg-emerald-700/80 transition cursor-pointer">
+          🎄 Mystery Box
+        </button>
+        <button id="nav-admin-btn" type="button" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-900/80 text-slate-300 border border-emerald-800 hover:border-amber-400/50 hover:text-amber-300 transition cursor-pointer">
+          🔐 Organizer Admin
+        </button>
+      </nav>
+    </header>
+
+    <!-- LOADING STATE -->
+    <div id="view-loading" class="py-20 text-center">
+      <div class="inline-block w-10 h-10 border-4 border-amber-400/30 border-t-amber-400 rounded-full animate-spin mb-4"></div>
+      <p class="text-emerald-200/80 text-sm">Preparing the North Pole Vault...</p>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- VIEW 1: FIRST-TIME SETUP (WHEN NO EVENT EXISTS YET)       -->
+    <!-- ========================================================= -->
+    <section id="view-setup" class="hidden">
+      <div class="bg-[#0c2620]/95 border border-amber-500/30 rounded-3xl p-6 sm:p-8 glow-gold">
+        <div class="text-center max-w-lg mx-auto mb-7">
+          <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-400/30 text-amber-300 text-xs font-semibold mb-3">
+            ✨ Organizer First-Time Setup
+          </div>
+          <h2 class="font-festive text-2xl sm:text-3xl font-bold text-white mb-2">Create Your Christmas Bunotan</h2>
+          <p class="text-sm text-emerald-100/75">
+            Add your participant list below. Everyone simply picks their own name from the link to open their mystery gift box once—no PINs needed!
+          </p>
+        </div>
+
+        <form id="setup-form" class="space-y-5">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-semibold uppercase tracking-wider text-amber-300 mb-1.5">Event Title *</label>
+              <input id="setup-title" type="text" required placeholder="e.g., Family Christmas Bunotan 2026" value="Christmas Party Bunotan 2026"
+                class="w-full px-4 py-3 rounded-xl bg-emerald-950/90 border border-emerald-700/80 text-white placeholder-emerald-500 focus:outline-none focus:border-amber-400 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold uppercase tracking-wider text-amber-300 mb-1.5">Organizer Admin Password *</label>
+              <input id="setup-password" type="password" required minlength="4" placeholder="Create a secret admin password"
+                class="w-full px-4 py-3 rounded-xl bg-emerald-950/90 border border-emerald-700/80 text-white placeholder-emerald-500 focus:outline-none focus:border-amber-400 text-sm" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-amber-300 mb-1.5">Gift Budget & Party Rules (Optional)</label>
+            <input id="setup-notes" type="text" placeholder="e.g., ₱500 minimum • Something useful & cozy • Exchange on Dec 24"
+              class="w-full px-4 py-3 rounded-xl bg-emerald-950/90 border border-emerald-700/80 text-white placeholder-emerald-500 focus:outline-none focus:border-amber-400 text-sm" />
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <label class="block text-xs font-semibold uppercase tracking-wider text-amber-300">
+                Participants List (One name per line, min. 3) *
+              </label>
+              <span id="setup-count-badge" class="text-xs text-emerald-300 font-medium">0 names</span>
+            </div>
+            <textarea id="setup-participants" rows="6" required
+              placeholder="Ate Maria&#10;Kuya Juan&#10;Tita Liza&#10;Miguel&#10;Sofia"
+              class="w-full px-4 py-3 rounded-xl bg-emerald-950/90 border border-emerald-700/80 text-white placeholder-emerald-600 focus:outline-none focus:border-amber-400 text-sm leading-relaxed"></textarea>
+            <p class="text-xs text-emerald-300/70 mt-1.5">
+              💡 Tip: Include yourself if you are joining! Duplicate lines are automatically cleaned up.
+            </p>
+          </div>
+
+          <button type="submit" id="setup-submit-btn"
+            class="w-full py-3.5 px-6 rounded-xl font-bold text-slate-950 bg-gradient-to-r from-amber-300 via-amber-400 to-amber-500 hover:from-amber-200 hover:to-amber-400 shadow-lg shadow-amber-500/25 transition transform active:scale-[0.99] cursor-pointer text-sm sm:text-base">
+            🎄 Launch Bunotan Event
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- VIEW 2: PARTICIPANT MYSTERY GIFT BOX DRAW (NO PIN!)       -->
+    <!-- ========================================================= -->
+    <section id="view-participant" class="hidden space-y-6">
+
+      <!-- Event Info Banner -->
+      <div class="bg-[#0c2620]/90 border border-emerald-700/60 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 id="event-display-title" class="font-festive text-lg sm:text-xl font-bold text-amber-300">Christmas Bunotan</h2>
+          <p id="event-display-notes" class="text-xs sm:text-sm text-emerald-100/80 mt-0.5">Select your name below to unlock your mystery gift box!</p>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <span id="progress-pill" class="px-3 py-1.5 rounded-xl bg-emerald-950 border border-emerald-700/80 text-xs font-semibold text-emerald-300">
+            0 / 0 Opened
+          </span>
+        </div>
+      </div>
+
+      <!-- Claim / Box Card -->
+      <div class="bg-[#0c2620]/95 border border-amber-500/30 rounded-3xl p-6 sm:p-8 glow-gold relative overflow-hidden">
+
+        <!-- Interactive 3D Mystery Gift Box Stage -->
+        <div class="gift-stage py-3 mb-4 text-center">
+          <div id="gift-box" class="gift-box-wrapper">
+            <div class="gift-glow"></div>
+            <div class="gift-lid">
+              <div class="gift-bow"></div>
+            </div>
+            <div class="gift-base flex items-center justify-center">
+              <span class="relative z-10 text-2xl drop-shadow">❄️</span>
+            </div>
+          </div>
+          <p id="box-status-caption" class="text-xs uppercase tracking-[0.18em] text-amber-300/80 font-semibold mt-2">
+            Sealed Mystery Box • One Draw Only
+          </p>
+        </div>
+
+        <!-- STEP A: Name Selection Form (No PIN required) -->
+        <div id="draw-form-container" class="max-w-md mx-auto space-y-4">
+          <div>
+            <label for="participant-select" class="block text-xs font-semibold uppercase tracking-wider text-amber-300 mb-1.5">
+              Who are you?
+            </label>
+            <select id="participant-select"
+              class="w-full px-4 py-3.5 rounded-xl bg-emerald-950 border border-emerald-700 text-white focus:outline-none focus:border-amber-400 text-sm sm:text-base cursor-pointer">
+              <option value="">-- Select your name --</option>
+            </select>
+          </div>
+
+          <button id="unlock-box-btn" type="button"
+            class="w-full py-4 px-6 rounded-xl font-bold text-slate-950 bg-gradient-to-r from-amber-300 via-amber-400 to-amber-500 hover:from-amber-200 hover:to-amber-400 shadow-lg shadow-amber-500/25 transition transform active:scale-[0.98] cursor-pointer text-sm sm:text-base flex items-center justify-center gap-2">
+            <span>🎁</span>
+            <span id="unlock-btn-text">Open My Mystery Gift Box</span>
+          </button>
+
+          <p class="text-center text-xs text-emerald-200/65 pt-1">
+            🔒 Nobody else can see who you draw, and names stay hidden from the group.
+          </p>
+        </div>
+
+        <!-- STEP B: Revealed Recipient Card (Hidden until unlocked) -->
+        <div id="reveal-result-container" class="hidden max-w-md mx-auto text-center reveal-card-rise">
+          <div class="bg-gradient-to-b from-amber-100 via-amber-50 to-white text-slate-900 rounded-2xl p-6 sm:p-7 border-2 border-amber-400 shadow-2xl relative">
+            <span id="reveal-badge" class="inline-block px-3 py-1 rounded-full bg-red-600 text-white text-[11px] font-bold uppercase tracking-wider mb-3">
+              🎉 Your Manito / Manita
+            </span>
+
+            <p class="text-xs text-slate-500 font-medium mb-1">
+              Hi <span id="reveal-drawer-name" class="font-bold text-slate-800">Participant</span>, you will be giving a gift to:
+            </p>
+
+            <div class="my-4 py-4 px-3 rounded-xl bg-amber-500/15 border border-amber-500/40">
+              <h3 id="reveal-recipient-name" class="font-festive text-2xl sm:text-3xl font-extrabold text-red-700 tracking-wide">
+                RECIPIENT NAME
+              </h3>
+            </div>
+
+            <div id="reveal-rules-box" class="hidden mb-3 py-2 px-3 rounded-lg bg-amber-100/80 border border-amber-300 text-xs text-amber-950 font-medium">
+              🎄 <span id="reveal-rules-text"></span>
+            </div>
+
+            <p id="reveal-timestamp" class="text-[11px] text-slate-500 mb-4">
+              Drawn just now • Locked in vault
+            </p>
+
+            <div class="bg-emerald-950/5 rounded-xl p-3 text-xs text-slate-700 border border-slate-200">
+              📸 <strong>Take a screenshot now!</strong> Keep this a secret until the Christmas party.
+            </div>
+          </div>
+
+          <button id="done-close-btn" type="button"
+            class="mt-5 px-5 py-2.5 rounded-xl text-xs font-semibold bg-emerald-900/90 text-amber-200 border border-emerald-700 hover:bg-emerald-800 transition cursor-pointer">
+            ← Not you? Switch Name / Hide Screen
+          </button>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- VIEW 3: ORGANIZER ADMIN LOGIN & MASTER DASHBOARD          -->
+    <!-- ========================================================= -->
+    <section id="view-admin" class="hidden space-y-6">
+
+      <!-- Admin Password Gate -->
+      <div id="admin-login-box" class="max-w-md mx-auto bg-[#0c2620]/95 border border-amber-500/30 rounded-3xl p-6 sm:p-8 glow-gold">
+        <div class="text-center mb-6">
+          <div class="w-12 h-12 rounded-2xl bg-amber-500/15 border border-amber-400/30 flex items-center justify-center text-2xl mx-auto mb-3">
+            🔐
+          </div>
+          <h2 class="font-festive text-xl sm:text-2xl font-bold text-white">Organizer Master Vault</h2>
+          <p class="text-xs sm:text-sm text-emerald-200/75 mt-1">
+            Enter your Admin Password to track progress and view the private draw report.
+          </p>
+        </div>
+
+        <form id="admin-login-form" class="space-y-4">
+          <input id="admin-password-input" type="password" required placeholder="Enter Organizer Admin Password"
+            class="w-full px-4 py-3.5 rounded-xl bg-emerald-950 border border-emerald-700 text-white placeholder-emerald-500 focus:outline-none focus:border-amber-400 text-sm" />
+          <button type="submit"
+            class="w-full py-3.5 rounded-xl font-bold text-slate-950 bg-gradient-to-r from-amber-300 to-amber-500 hover:from-amber-200 hover:to-amber-400 transition cursor-pointer text-sm">
+            Unlock Admin Dashboard
+          </button>
+        </form>
+      </div>
+
+      <!-- Admin Dashboard Content (Visible after password check) -->
+      <div id="admin-dashboard-box" class="hidden space-y-6">
+
+        <!-- Share & Instructions Banner -->
+        <div class="bg-gradient-to-r from-emerald-900/90 to-[#0c2620] border border-amber-400/30 rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <span class="text-[11px] uppercase tracking-wider text-amber-300 font-bold">Ready to Share</span>
+            <h3 class="text-base sm:text-lg font-bold text-white mt-0.5">Send this link to your group chat!</h3>
+            <p class="text-xs text-emerald-100/80 mt-1">
+              Everyone can open their mystery gift box at the exact same time—the database prevents duplicate picks automatically.
+            </p>
+          </div>
+          <button id="copy-link-btn" type="button"
+            class="shrink-0 px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-xs sm:text-sm transition cursor-pointer shadow-md">
+            🔗 Copy Invite Message
+          </button>
+        </div>
+
+        <!-- Master Table Card -->
+        <div class="bg-[#0c2620]/95 border border-emerald-700/70 rounded-3xl overflow-hidden shadow-2xl">
+          <div class="p-5 sm:p-6 border-b border-emerald-800/80 space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <h3 class="font-festive text-lg sm:text-xl font-bold text-white">Master Bunotan Report</h3>
+                <p id="admin-stats-summary" class="text-xs text-emerald-300 mt-0.5">Loading participants...</p>
+              </div>
+
+              <!-- Spoiler Protection Toggle for Organizer -->
+              <button id="toggle-spoilers-btn" type="button"
+                class="self-start sm:self-auto px-3.5 py-2 rounded-xl text-xs font-semibold bg-emerald-950 border border-amber-400/40 text-amber-300 hover:bg-emerald-900 transition cursor-pointer flex items-center gap-1.5">
+                <span id="spoiler-eye-icon">👁️</span>
+                <span id="spoiler-btn-label">Reveal All Pairings</span>
+              </button>
+            </div>
+
+            <!-- Live Progress Bar -->
+            <div class="w-full h-2.5 bg-emerald-950 rounded-full overflow-hidden border border-emerald-800">
+              <div id="admin-progress-bar" class="h-full bg-gradient-to-r from-amber-400 to-emerald-400 transition-all duration-500" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-emerald-950/90 text-[11px] uppercase tracking-wider text-emerald-300 border-b border-emerald-800">
+                  <th class="py-3.5 px-5">Participant</th>
+                  <th class="py-3.5 px-5">Status</th>
+                  <th class="py-3.5 px-5">Drew (Private)</th>
+                </tr>
+              </thead>
+              <tbody id="admin-table-body" class="divide-y divide-emerald-800/50 text-sm">
+                <!-- Populated dynamically -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Add Late Participant -->
+        <div class="bg-[#0c2620]/90 border border-emerald-800/80 rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h4 class="text-sm font-bold text-white">Need to add a late joiner?</h4>
+            <p class="text-xs text-emerald-200/70">You can add someone as long as draws are still open.</p>
+          </div>
+          <form id="add-participant-form" class="flex items-center gap-2 w-full sm:w-auto">
+            <input id="new-participant-name" type="text" placeholder="New participant name"
+              class="flex-1 sm:w-52 px-3.5 py-2 rounded-xl bg-emerald-950 border border-emerald-700 text-white text-xs sm:text-sm focus:outline-none focus:border-amber-400" />
+            <button type="submit"
+              class="px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white font-semibold text-xs sm:text-sm transition cursor-pointer shrink-0">
+              + Add
+            </button>
+          </form>
+        </div>
+
+        <!-- Reset Event Danger Zone -->
+        <div class="bg-red-950/30 border border-red-800/50 rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h4 class="text-sm font-bold text-red-300">Reset & Start a New Bunotan</h4>
+            <p class="text-xs text-red-200/70">Clears all current draws and participants so you can create a fresh event.</p>
+          </div>
+          <button id="reset-event-btn" type="button"
+            class="self-start sm:self-auto px-4 py-2.5 rounded-xl bg-red-900/70 hover:bg-red-800 border border-red-600/50 text-red-100 text-xs font-bold transition cursor-pointer">
+            🗑️ Reset Event
+          </button>
+        </div>
+
+      </div>
+    </section>
+
+  </div>
+
+  <!-- Identity Confirmation Modal (Before Drawing) -->
+  <div id="confirm-identity-modal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-[#0c2620] border border-amber-400/40 rounded-3xl max-w-md w-full p-6 shadow-2xl text-center">
+      <div class="w-12 h-12 rounded-2xl bg-amber-500/15 border border-amber-400/30 flex items-center justify-center text-2xl mx-auto mb-3">
+        🎁
+      </div>
+      <h3 class="font-festive text-xl font-bold text-white mb-2">Confirm Your Name</h3>
+      <p class="text-xs sm:text-sm text-emerald-100/85 mb-5 leading-relaxed">
+        Are you sure you are <strong id="confirm-person-name" class="text-amber-300 text-base">Name</strong>?
+        <br />
+        <span class="text-xs text-emerald-300/75 mt-1 inline-block">You can only open your mystery gift box once!</span>
+      </p>
+      <div class="flex items-center justify-center gap-3">
+        <button id="cancel-identity-btn" type="button"
+          class="flex-1 py-2.5 px-4 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-950 text-emerald-200 border border-emerald-700 hover:bg-emerald-900 cursor-pointer">
+          Wait, Go Back
+        </button>
+        <button id="proceed-draw-btn" type="button"
+          class="flex-1 py-2.5 px-4 rounded-xl text-xs sm:text-sm font-bold bg-gradient-to-r from-amber-300 to-amber-500 hover:from-amber-200 hover:to-amber-400 text-slate-950 cursor-pointer shadow-lg">
+          Yes, Open My Box!
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Custom Reset Confirmation Modal -->
+  <div id="reset-modal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-[#0c2620] border border-red-500/40 rounded-3xl max-w-md w-full p-6 shadow-2xl">
+      <h3 class="font-festive text-xl font-bold text-white mb-2">⚠️ Reset Entire Bunotan?</h3>
+      <p class="text-xs sm:text-sm text-emerald-100/80 mb-5 leading-relaxed">
+        This will permanently delete the current participant list and all secret draw results. Are you sure you want to start over?
+      </p>
+      <div class="flex items-center justify-end gap-3">
+        <button id="cancel-reset-btn" type="button"
+          class="px-4 py-2.5 rounded-xl text-xs font-semibold bg-emerald-950 text-emerald-200 border border-emerald-700 hover:bg-emerald-900 cursor-pointer">
+          Cancel
+        </button>
+        <button id="confirm-reset-btn" type="button"
+          class="px-4 py-2.5 rounded-xl text-xs font-bold bg-red-600 hover:bg-red-500 text-white cursor-pointer">
+          Yes, Reset Everything
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Firebase SDKs & App Logic -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import {
+      getFirestore,
+      doc,
+      setDoc,
+      onSnapshot,
+      runTransaction,
+      deleteDoc
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    // -------------------------------------------------------------
+    // 1. STORAGE ENGINE (FIREBASE CLOUD + SEAMLESS LOCAL FALLBACK)
+    // -------------------------------------------------------------
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-bunotan-app';
+    const LOCAL_EVENT_KEY = `bunotan_event_${appId}`;
+    const LOCAL_CLAIMED_KEY = `bunotan_claimed_${appId}`;
+
+    let useLocalFallback = false;
+    let db = null;
+    let auth = null;
+    let eventDocRef = null;
+
+    function updateSyncBadge(mode) {
+      const badge = document.getElementById('sync-status-badge');
+      if (!badge) return;
+      if (mode === 'cloud') {
+        badge.textContent = '● Cloud Sync';
+        badge.className = 'text-[10px] px-2 py-0.5 rounded-full bg-emerald-950 border border-emerald-500/50 text-emerald-300 font-semibold';
+      } else {
+        badge.textContent = '● Ready';
+        badge.className = 'text-[10px] px-2 py-0.5 rounded-full bg-amber-950/80 border border-amber-500/40 text-amber-300 font-semibold';
+      }
+    }
+
+    // Local fallback store (if Firebase config isn't injected or unavailable)
+    const localListeners = new Set();
+    function getLocalEvent() {
+      try {
+        const raw = localStorage.getItem(LOCAL_EVENT_KEY);
+        return raw ? JSON.parse(raw) : null;
+      } catch (e) {
+        return null;
+      }
+    }
+    function setLocalEvent(data) {
+      try {
+        if (data === null) {
+          localStorage.removeItem(LOCAL_EVENT_KEY);
+        } else {
+          localStorage.setItem(LOCAL_EVENT_KEY, JSON.stringify(data));
+        }
+      } catch (e) {
+        console.warn('Local storage write skipped:', e);
+      }
+      localListeners.forEach(fn => fn(data));
+    }
+
+    window.addEventListener('storage', (e) => {
+      if (e.key === LOCAL_EVENT_KEY && useLocalFallback) {
+        const updated = getLocalEvent();
+        localListeners.forEach(fn => fn(updated));
+      }
+    });
+
+    // Unified DB operations so every button works 100% reliably
+    async function saveEventData(data) {
+      if (useLocalFallback) {
+        setLocalEvent(data);
+        return;
+      }
+      await setDoc(eventDocRef, data);
+    }
+
+    async function deleteEventData() {
+      if (useLocalFallback) {
+        setLocalEvent(null);
+        return;
+      }
+      await deleteDoc(eventDocRef);
+    }
+
+    async function executeEventTransaction(updateFn) {
+      if (useLocalFallback) {
+        const current = getLocalEvent();
+        if (!current) throw new Error('Bunotan event not found.');
+        const next = updateFn(JSON.parse(JSON.stringify(current)));
+        setLocalEvent(next);
+        return;
+      }
+
+      await runTransaction(db, async (transaction) => {
+        const snap = await transaction.get(eventDocRef);
+        if (!snap.exists()) {
+          throw new Error('Bunotan event not found.');
+        }
+        const current = snap.data();
+        const next = updateFn(JSON.parse(JSON.stringify(current)));
+        transaction.update(eventDocRef, next);
+      });
+    }
+
+    // -------------------------------------------------------------
+    // 2. APP STATE & DOM REFERENCES
+    // -------------------------------------------------------------
+    let currentEventData = null;
+    let isAdminAuthenticated = false;
+    let showAdminSpoilers = false;
+    let pendingDrawerId = null;
+
+    const views = {
+      loading: document.getElementById('view-loading'),
+      setup: document.getElementById('view-setup'),
+      participant: document.getElementById('view-participant'),
+      admin: document.getElementById('view-admin')
+    };
+
+    // -------------------------------------------------------------
+    // 3. UTILITIES (Toast, Snowflakes, Confetti, Clipboard)
+    // -------------------------------------------------------------
+    function showToast(message, type = 'info') {
+      const toast = document.getElementById('toast');
+      const icon = document.getElementById('toast-icon');
+      const msg = document.getElementById('toast-msg');
+
+      toast.className = 'fixed top-4 left-1/2 -translate-x-1/2 z-50 max-w-md w-[92%] px-4 py-3 rounded-xl shadow-2xl border text-sm font-medium transition-all duration-300 flex items-center gap-2.5';
+
+      if (type === 'error') {
+        toast.classList.add('bg-red-950/95', 'border-red-500/60', 'text-red-100');
+        icon.textContent = '⚠️';
+      } else if (type === 'success') {
+        toast.classList.add('bg-emerald-950/95', 'border-amber-400/60', 'text-amber-100');
+        icon.textContent = '🎄';
+      } else {
+        toast.classList.add('bg-slate-900/95', 'border-emerald-600/60', 'text-white');
+        icon.textContent = '✨';
+      }
+
+      msg.textContent = message;
+      toast.classList.remove('hidden');
+
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 3800);
+    }
+
+    function copyTextFallback(text) {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        showToast('Invite message copied to clipboard!', 'success');
+      } catch (err) {
+        showToast('Could not copy automatically. Please copy the URL from your browser.', 'error');
+      }
+      document.body.removeChild(textarea);
+    }
+
+    function escapeHtml(str) {
+      const div = document.createElement('div');
+      div.textContent = str;
+      return div.innerHTML;
+    }
+
+    function initSnow() {
+      const container = document.getElementById('snow-container');
+      const glyphs = ['❄', '❅', '✦', '•'];
+      for (let i = 0; i < 24; i++) {
+        const flake = document.createElement('div');
+        flake.className = 'snowflake';
+        flake.textContent = glyphs[i % glyphs.length];
+        flake.style.left = `${Math.random() * 100}vw`;
+        flake.style.fontSize = `${10 + Math.random() * 12}px`;
+        flake.style.animationDuration = `${9 + Math.random() * 14}s`;
+        flake.style.animationDelay = `${-Math.random() * 15}s`;
+        container.appendChild(flake);
+      }
+    }
+
+    function launchConfetti() {
+      const canvas = document.getElementById('confetti-canvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+
+      const colors = ['#fbbf24', '#ef4444', '#10b981', '#fde68a', '#ffffff'];
+      const particles = Array.from({ length: 95 }, () => ({
+        x: canvas.width / 2,
+        y: canvas.height * 0.42,
+        vx: (Math.random() - 0.5) * 14,
+        vy: (Math.random() - 0.85) * 14,
+        size: 5 + Math.random() * 6,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        rotation: Math.random() * 360,
+        vRot: (Math.random() - 0.5) * 12
+      }));
+
+      let frames = 0;
+      function animateConfetti() {
+        frames++;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        particles.forEach(p => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.35;
+          p.rotation += p.vRot;
+
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate((p.rotation * Math.PI) / 180);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+          ctx.restore();
+        });
+
+        if (frames < 110) {
+          requestAnimationFrame(animateConfetti);
+        } else {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+      }
+      requestAnimationFrame(animateConfetti);
+    }
+
+    // -------------------------------------------------------------
+    // 4. VIEW SWITCHING & RENDERING
+    // -------------------------------------------------------------
+    function switchView(target) {
+      Object.values(views).forEach(el => el.classList.add('hidden'));
+      views[target].classList.remove('hidden');
+
+      const drawBtn = document.getElementById('nav-draw-btn');
+      const adminBtn = document.getElementById('nav-admin-btn');
+
+      if (target === 'admin') {
+        adminBtn.className = 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-amber-400 text-slate-950 border border-amber-300 transition cursor-pointer';
+        drawBtn.className = 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-900/80 text-slate-300 border border-emerald-800 hover:border-amber-400/50 transition cursor-pointer';
+      } else {
+        drawBtn.className = 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-800/80 text-amber-200 border border-amber-400/30 hover:bg-emerald-700/80 transition cursor-pointer';
+        adminBtn.className = 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-900/80 text-slate-300 border border-emerald-800 hover:border-amber-400/50 hover:text-amber-300 transition cursor-pointer';
+      }
+    }
+
+    function showRevealedCard(drawerName, recipientName, drawnTimestamp, wasAlreadyDrawn, notes) {
+      const giftBox = document.getElementById('gift-box');
+      giftBox.classList.remove('shaking');
+      giftBox.classList.add('opened');
+
+      document.getElementById('reveal-drawer-name').textContent = drawerName;
+      document.getElementById('reveal-recipient-name').textContent = recipientName;
+      document.getElementById('reveal-badge').textContent = wasAlreadyDrawn
+        ? '🔒 Already Drawn • Your Manito / Manita'
+        : '🎉 Freshly Unlocked • Your Manito / Manita';
+
+      const rulesBox = document.getElementById('reveal-rules-box');
+      if (notes && notes.trim()) {
+        document.getElementById('reveal-rules-text').textContent = notes.trim();
+        rulesBox.classList.remove('hidden');
+      } else {
+        rulesBox.classList.add('hidden');
+      }
+
+      const formattedTime = drawnTimestamp
+        ? new Date(drawnTimestamp).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })
+        : 'Just now';
+      document.getElementById('reveal-timestamp').textContent = `Locked in vault • ${formattedTime}`;
+      document.getElementById('box-status-caption').textContent = 'Mystery Gift Box Opened!';
+
+      document.getElementById('draw-form-container').classList.add('hidden');
+      document.getElementById('reveal-result-container').classList.remove('hidden');
+    }
+
+    function renderEventUI(data) {
+      currentEventData = data;
+
+      if (!data) {
+        document.getElementById('header-event-title').textContent = 'Christmas Bunotan';
+        try { localStorage.removeItem(LOCAL_CLAIMED_KEY); } catch (e) {}
+        switchView('setup');
+        return;
+      }
+
+      document.getElementById('header-event-title').textContent = data.title || 'Christmas Bunotan';
+      document.getElementById('event-display-title').textContent = data.title || 'Christmas Bunotan';
+      document.getElementById('event-display-notes').textContent =
+        data.notes || 'Select your name below to unlock your mystery gift box!';
+
+      const participants = data.participants || [];
+      const drawnCount = participants.filter(p => Boolean(p.assignedToId)).length;
+      document.getElementById('progress-pill').textContent = `${drawnCount} / ${participants.length} Opened`;
+
+      // Populate Participant Dropdown (Keep all names visible so nothing is spoiled)
+      const selectEl = document.getElementById('participant-select');
+      const previousSelected = selectEl.value;
+      selectEl.innerHTML = '<option value="">-- Select your name --</option>';
+
+      participants.forEach(p => {
+        const opt = document.createElement('option');
+        opt.value = p.id;
+        const statusTag = p.assignedToId ? ' (Box Opened ✓)' : '';
+        opt.textContent = `${p.name}${statusTag}`;
+        selectEl.appendChild(opt);
+      });
+
+      if (previousSelected && participants.some(p => p.id === previousSelected)) {
+        selectEl.value = previousSelected;
+      }
+
+      // Check if this browser already claimed a name for convenience
+      try {
+        const rememberedId = localStorage.getItem(LOCAL_CLAIMED_KEY);
+        if (rememberedId && document.getElementById('reveal-result-container').classList.contains('hidden')) {
+          const me = participants.find(p => p.id === rememberedId);
+          if (me && me.assignedToId) {
+            const recipient = participants.find(p => p.id === me.assignedToId);
+            if (recipient) {
+              showRevealedCard(me.name, recipient.name, me.drawnAt, true, data.notes);
+            }
+          }
+        }
+      } catch (e) {}
+
+      if (isAdminAuthenticated) {
+        renderAdminDashboard(data);
+      }
+
+      if (!views.loading.classList.contains('hidden') || !views.setup.classList.contains('hidden')) {
+        switchView('participant');
+      }
+    }
+
+    function renderAdminDashboard(data) {
+      const participants = data.participants || [];
+      const idToName = {};
+      participants.forEach(p => { idToName[p.id] = p.name; });
+
+      const drawnCount = participants.filter(p => Boolean(p.assignedToId)).length;
+      const pct = participants.length > 0 ? Math.round((drawnCount / participants.length) * 100) : 0;
+
+      document.getElementById('admin-stats-summary').textContent =
+        `${drawnCount} of ${participants.length} participants have opened their mystery box (${pct}%).`;
+      document.getElementById('admin-progress-bar').style.width = `${pct}%`;
+
+      const tbody = document.getElementById('admin-table-body');
+      tbody.innerHTML = '';
+
+      participants.forEach(p => {
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-emerald-900/30 transition';
+
+        const isDrawn = Boolean(p.assignedToId);
+        const recipientName = isDrawn ? (idToName[p.assignedToId] || 'Unknown') : '—';
+
+        let drewCellHtml = '<span class="text-emerald-500/70 text-xs">Not drawn yet</span>';
+        if (isDrawn) {
+          if (showAdminSpoilers) {
+            drewCellHtml = `<span class="font-bold text-amber-300">🎁 ${escapeHtml(recipientName)}</span>`;
+          } else {
+            drewCellHtml = `<span class="px-2.5 py-1 rounded-lg bg-emerald-950 border border-emerald-700/70 text-[11px] text-emerald-300">🔒 Hidden (Click Reveal)</span>`;
+          }
+        }
+
+        tr.innerHTML = `
+          <td class="py-3.5 px-5 font-semibold text-white">${escapeHtml(p.name)}</td>
+          <td class="py-3.5 px-5">
+            ${isDrawn
+              ? '<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">✓ Opened</span>'
+              : '<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30">⏳ Pending</span>'
+            }
+          </td>
+          <td class="py-3.5 px-5">${drewCellHtml}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    // -------------------------------------------------------------
+    // 5. DEADLOCK-FREE ATOMIC DRAW ALGORITHM (NO PINS)
+    // -------------------------------------------------------------
+    function pickValidRecipient(participants, drawerId) {
+      const alreadyAssignedIds = new Set(
+        participants.map(p => p.assignedToId).filter(Boolean)
+      );
+
+      // Available recipients: not already picked, and not the drawer themselves
+      const candidates = participants.filter(
+        p => p.id !== drawerId && !alreadyAssignedIds.has(p.id)
+      );
+
+      if (candidates.length === 0) {
+        throw new Error('No eligible recipients remaining. Please contact the organizer.');
+      }
+
+      // Check who else hasn't drawn yet (excluding the current drawer)
+      const otherUndrawnDrawers = participants.filter(
+        p => p.id !== drawerId && !p.assignedToId
+      );
+
+      // Derangement Guard:
+      // If only 1 other person hasn't drawn yet (2 undrawn total including current drawer),
+      // and that last person's name is still unpicked, current drawer MUST pick them
+      // so the last person is never trapped with their own name!
+      if (otherUndrawnDrawers.length === 1) {
+        const lastPerson = otherUndrawnDrawers[0];
+        const mustPickLast = candidates.find(c => c.id === lastPerson.id);
+        if (mustPickLast) {
+          return mustPickLast;
+        }
+      }
+
+      const randomIndex = Math.floor(Math.random() * candidates.length);
+      return candidates[randomIndex];
+    }
+
+    // Step 1: Click "Open My Mystery Gift Box" -> check if already drawn or confirm identity
+    function initiateGiftBoxOpen() {
+      const selectedId = document.getElementById('participant-select').value;
+      if (!selectedId) {
+        showToast('Please select your name from the dropdown first.', 'error');
+        return;
+      }
+
+      if (!currentEventData || !currentEventData.participants) {
+        showToast('Event data is still loading. Please try again.', 'error');
+        return;
+      }
+
+      const person = currentEventData.participants.find(p => p.id === selectedId);
+      if (!person) {
+        showToast('Participant not found.', 'error');
+        return;
+      }
+
+      // If already drawn, show their locked result immediately without confirming again
+      if (person.assignedToId) {
+        performGiftBoxTransaction(selectedId);
+        return;
+      }
+
+      // Otherwise show quick identity confirmation modal
+      pendingDrawerId = selectedId;
+      document.getElementById('confirm-person-name').textContent = person.name;
+      document.getElementById('confirm-identity-modal').classList.remove('hidden');
+    }
+
+    // Step 2: Execute the atomic draw transaction and play animation
+    async function performGiftBoxTransaction(selectedId) {
+      const unlockBtn = document.getElementById('unlock-box-btn');
+      const btnText = document.getElementById('unlock-btn-text');
+      const giftBox = document.getElementById('gift-box');
+
+      unlockBtn.disabled = true;
+      btnText.textContent = 'Shaking Mystery Box...';
+      giftBox.classList.remove('opened');
+      giftBox.classList.add('shaking');
+
+      try {
+        let drawnRecipientName = '';
+        let drawerName = '';
+        let drawnTimestamp = '';
+        let wasAlreadyDrawn = false;
+        let eventNotes = currentEventData?.notes || '';
+
+        await executeEventTransaction((eventData) => {
+          eventNotes = eventData.notes || '';
+          const participants = [...(eventData.participants || [])];
+          const drawerIndex = participants.findIndex(p => p.id === selectedId);
+
+          if (drawerIndex === -1) {
+            throw new Error('Participant not found.');
+          }
+
+          const drawer = { ...participants[drawerIndex] };
+          drawerName = drawer.name;
+
+          // Case 1: Already drawn -> return existing assignment (locked!)
+          if (drawer.assignedToId) {
+            wasAlreadyDrawn = true;
+            const existingRecipient = participants.find(p => p.id === drawer.assignedToId);
+            drawnRecipientName = existingRecipient ? existingRecipient.name : 'Unknown';
+            drawnTimestamp = drawer.drawnAt || '';
+            return eventData;
+          }
+
+          // Case 2: First time opening -> atomically assign unique recipient
+          const chosenRecipient = pickValidRecipient(participants, drawer.id);
+          const nowIso = new Date().toISOString();
+
+          drawer.assignedToId = chosenRecipient.id;
+          drawer.drawnAt = nowIso;
+          participants[drawerIndex] = drawer;
+
+          drawnRecipientName = chosenRecipient.name;
+          drawnTimestamp = nowIso;
+
+          return { ...eventData, participants };
+        });
+
+        // Remember on this device
+        try { localStorage.setItem(LOCAL_CLAIMED_KEY, selectedId); } catch (e) {}
+
+        await new Promise(resolve => setTimeout(resolve, wasAlreadyDrawn ? 400 : 1050));
+
+        launchConfetti();
+        showRevealedCard(drawerName, drawnRecipientName, drawnTimestamp, wasAlreadyDrawn, eventNotes);
+
+      } catch (err) {
+        giftBox.classList.remove('shaking');
+        showToast(err.message || 'Unable to open box. Please try again.', 'error');
+      } finally {
+        unlockBtn.disabled = false;
+        btnText.textContent = 'Open My Mystery Gift Box';
+      }
+    }
+
+    // -------------------------------------------------------------
+    // 6. EVENT LISTENERS (Setup, Participant, Admin)
+    // -------------------------------------------------------------
+    document.getElementById('setup-participants').addEventListener('input', (e) => {
+      const names = e.target.value
+        .split('\n')
+        .map(n => n.trim())
+        .filter(Boolean);
+      document.getElementById('setup-count-badge').textContent = `${names.length} name${names.length === 1 ? '' : 's'}`;
+    });
+
+    document.getElementById('setup-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const title = document.getElementById('setup-title').value.trim();
+      const password = document.getElementById('setup-password').value.trim();
+      const notes = document.getElementById('setup-notes').value.trim();
+      const rawLines = document.getElementById('setup-participants').value
+        .split('\n')
+        .map(n => n.trim())
+        .filter(Boolean);
+
+      const uniqueNames = [];
+      const seenLower = new Set();
+      for (const name of rawLines) {
+        const lower = name.toLowerCase();
+        if (!seenLower.has(lower)) {
+          seenLower.add(lower);
+          uniqueNames.push(name);
+        }
+      }
+
+      if (uniqueNames.length < 3) {
+        showToast('Please enter at least 3 unique participant names.', 'error');
+        return;
+      }
+
+      const submitBtn = document.getElementById('setup-submit-btn');
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Creating Bunotan...';
+
+      try {
+        const participants = uniqueNames.map((name, idx) => ({
+          id: `p_${Date.now()}_${idx}`,
+          name,
+          assignedToId: null,
+          drawnAt: null
+        }));
+
+        await saveEventData({
+          title,
+          adminPassword: password,
+          notes,
+          participants,
+          createdAt: new Date().toISOString()
+        });
+
+        isAdminAuthenticated = true;
+        showToast('Bunotan created! Share the link with your group.', 'success');
+        document.getElementById('admin-login-box').classList.add('hidden');
+        document.getElementById('admin-dashboard-box').classList.remove('hidden');
+        switchView('admin');
+      } catch (err) {
+        showToast('Failed to create event: ' + err.message, 'error');
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = '🎄 Launch Bunotan Event';
+      }
+    });
+
+    // Open Box & Confirmation Modal Listeners
+    document.getElementById('unlock-box-btn').addEventListener('click', initiateGiftBoxOpen);
+
+    document.getElementById('cancel-identity-btn').addEventListener('click', () => {
+      pendingDrawerId = null;
+      document.getElementById('confirm-identity-modal').classList.add('hidden');
+    });
+
+    document.getElementById('proceed-draw-btn').addEventListener('click', () => {
+      document.getElementById('confirm-identity-modal').classList.add('hidden');
+      if (pendingDrawerId) {
+        const idToDraw = pendingDrawerId;
+        pendingDrawerId = null;
+        performGiftBoxTransaction(idToDraw);
+      }
+    });
+
+    // Hide Reveal Screen / Switch Name
+    document.getElementById('done-close-btn').addEventListener('click', () => {
+      try { localStorage.removeItem(LOCAL_CLAIMED_KEY); } catch (e) {}
+      document.getElementById('reveal-result-container').classList.add('hidden');
+      document.getElementById('draw-form-container').classList.remove('hidden');
+      document.getElementById('participant-select').value = '';
+      document.getElementById('gift-box').classList.remove('opened');
+      document.getElementById('box-status-caption').textContent = 'Sealed Mystery Box • One Draw Only';
+    });
+
+    // Navigation Tabs
+    document.getElementById('nav-draw-btn').addEventListener('click', () => {
+      if (!currentEventData) {
+        switchView('setup');
+      } else {
+        switchView('participant');
+      }
+    });
+
+    document.getElementById('nav-admin-btn').addEventListener('click', () => {
+      if (!currentEventData) {
+        switchView('setup');
+        return;
+      }
+      switchView('admin');
+      if (isAdminAuthenticated) {
+        document.getElementById('admin-login-box').classList.add('hidden');
+        document.getElementById('admin-dashboard-box').classList.remove('hidden');
+        renderAdminDashboard(currentEventData);
+      } else {
+        document.getElementById('admin-login-box').classList.remove('hidden');
+        document.getElementById('admin-dashboard-box').classList.add('hidden');
+      }
+    });
+
+    // Admin Login Form
+    document.getElementById('admin-login-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!currentEventData) return;
+      const entered = document.getElementById('admin-password-input').value.trim();
+      if (entered === currentEventData.adminPassword) {
+        isAdminAuthenticated = true;
+        document.getElementById('admin-password-input').value = '';
+        document.getElementById('admin-login-box').classList.add('hidden');
+        document.getElementById('admin-dashboard-box').classList.remove('hidden');
+        renderAdminDashboard(currentEventData);
+        showToast('Welcome back, Organizer!', 'success');
+      } else {
+        showToast('Incorrect Admin Password.', 'error');
+      }
+    });
+
+    // Toggle Spoilers in Admin Table
+    document.getElementById('toggle-spoilers-btn').addEventListener('click', () => {
+      showAdminSpoilers = !showAdminSpoilers;
+      document.getElementById('spoiler-eye-icon').textContent = showAdminSpoilers ? '🙈' : '👁️';
+      document.getElementById('spoiler-btn-label').textContent = showAdminSpoilers
+        ? 'Hide Pairings'
+        : 'Reveal All Pairings';
+      if (currentEventData) {
+        renderAdminDashboard(currentEventData);
+      }
+    });
+
+    // Copy Invite Message Button
+    document.getElementById('copy-link-btn').addEventListener('click', () => {
+      const title = currentEventData?.title || 'Christmas Bunotan';
+      const notes = currentEventData?.notes ? `\n🎁 Rules: ${currentEventData.notes}` : '';
+      const inviteMsg = `🎄 You're invited to our ${title}!${notes}\n\nOpen the link below, pick your name, and tap your Mystery Gift Box once to see who you're buying a gift for:\n🔗 ${window.location.href}`;
+      copyTextFallback(inviteMsg);
+    });
+
+    // Add Late Participant
+    document.getElementById('add-participant-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const input = document.getElementById('new-participant-name');
+      const newName = input.value.trim();
+      if (!newName || !currentEventData) return;
+
+      try {
+        await executeEventTransaction((data) => {
+          const participants = [...(data.participants || [])];
+          if (participants.some(p => p.name.toLowerCase() === newName.toLowerCase())) {
+            throw new Error('That name is already on the list.');
+          }
+
+          const undrawnCount = participants.filter(p => !p.assignedToId).length;
+          if (participants.length > 0 && undrawnCount === 0) {
+            throw new Error('Everyone has already drawn! Reset the event to start a new draw.');
+          }
+
+          participants.push({
+            id: `p_${Date.now()}_${participants.length}`,
+            name: newName,
+            assignedToId: null,
+            drawnAt: null
+          });
+
+          return { ...data, participants };
+        });
+
+        input.value = '';
+        showToast(`${newName} added to the Bunotan!`, 'success');
+      } catch (err) {
+        showToast(err.message || 'Could not add participant.', 'error');
+      }
+    });
+
+    // Reset Event Modal Flow
+    document.getElementById('reset-event-btn').addEventListener('click', () => {
+      document.getElementById('reset-modal').classList.remove('hidden');
+    });
+
+    document.getElementById('cancel-reset-btn').addEventListener('click', () => {
+      document.getElementById('reset-modal').classList.add('hidden');
+    });
+
+    document.getElementById('confirm-reset-btn').addEventListener('click', async () => {
+      document.getElementById('reset-modal').classList.add('hidden');
+      try {
+        await deleteEventData();
+        isAdminAuthenticated = false;
+        showAdminSpoilers = false;
+        showToast('Bunotan reset! You can now set up a new event.', 'success');
+        switchView('setup');
+      } catch (err) {
+        showToast('Failed to reset event: ' + err.message, 'error');
+      }
+    });
+
+    // -------------------------------------------------------------
+    // 7. BOOTSTRAP CLOUD OR LOCAL FALLBACK AUTOMATICALLY
+    // -------------------------------------------------------------
+    function activateLocalFallbackMode() {
+      if (useLocalFallback) return;
+      useLocalFallback = true;
+      updateSyncBadge('local');
+      localListeners.add((data) => renderEventUI(data));
+      renderEventUI(getLocalEvent());
+    }
+
+    async function bootstrapApp() {
+      initSnow();
+
+      // Check if valid Firebase config is available in the environment
+      let parsedConfig = null;
+      try {
+        if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+          parsedConfig = typeof __firebase_config === 'string'
+            ? JSON.parse(__firebase_config)
+            : __firebase_config;
+        }
+      } catch (e) {
+        parsedConfig = null;
+      }
+
+      if (!parsedConfig || !parsedConfig.apiKey || parsedConfig.apiKey === 'demo-key') {
+        activateLocalFallbackMode();
+        return;
+      }
+
+      // Timeout guard: never let loading spinner hang if network/auth is blocked
+      const fallbackTimer = setTimeout(() => {
+        if (!currentEventData && !views.loading.classList.contains('hidden')) {
+          activateLocalFallbackMode();
+        }
+      }, 4500);
+
+      try {
+        const app = initializeApp(parsedConfig);
+        auth = getAuth(app);
+        db = getFirestore(app);
+        eventDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'bunotan_events', 'active_event');
+
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(auth);
+        }
+
+        onSnapshot(
+          eventDocRef,
+          (snapshot) => {
+            clearTimeout(fallbackTimer);
+            updateSyncBadge('cloud');
+            renderEventUI(snapshot.exists() ? snapshot.data() : null);
+          },
+          (error) => {
+            console.warn('Cloud sync unavailable, switching to ready mode:', error);
+            clearTimeout(fallbackTimer);
+            activateLocalFallbackMode();
+          }
+        );
+      } catch (err) {
+        console.warn('Firebase init fallback triggered:', err);
+        clearTimeout(fallbackTimer);
+        activateLocalFallbackMode();
+      }
+    }
+
+    bootstrapApp();
+  </script>
+</body>
+</html>
