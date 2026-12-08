@@ -500,12 +500,42 @@
                   <th class="py-3.5 px-5">Participant</th>
                   <th class="py-3.5 px-5">Status</th>
                   <th class="py-3.5 px-5">Drew (Private)</th>
+                  <th class="py-3.5 px-5 text-right">Action</th>
                 </tr>
               </thead>
               <tbody id="admin-table-body" class="divide-y divide-emerald-800/50 text-sm">
                 <!-- Populated dynamically -->
               </tbody>
             </table>
+          </div>
+        </div>
+
+        <!-- Couples / Exclusion Rules Card -->
+        <div class="bg-[#062c22]/95 border border-emerald-700/75 rounded-2xl p-5 space-y-4">
+          <div>
+            <h4 class="text-sm font-bold text-amber-300">💑 Couples / Exclusion Rules (Cannot Draw Each Other)</h4>
+            <p class="text-xs text-emerald-200/75 mt-0.5">
+              Prevent spouses, partners, or specific pairs from drawing each other. Applies immediately to future and redrawn turns.
+            </p>
+          </div>
+
+          <form id="add-exclusion-form" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <select id="exclusion-person-a"
+              class="px-3.5 py-2.5 rounded-xl bg-emerald-950 border border-emerald-700 text-white text-xs sm:text-sm focus:outline-none focus:border-amber-400 cursor-pointer">
+              <option value="">-- Person 1 --</option>
+            </select>
+            <select id="exclusion-person-b"
+              class="px-3.5 py-2.5 rounded-xl bg-emerald-950 border border-emerald-700 text-white text-xs sm:text-sm focus:outline-none focus:border-amber-400 cursor-pointer">
+              <option value="">-- Person 2 --</option>
+            </select>
+            <button type="submit"
+              class="px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-xs sm:text-sm transition cursor-pointer">
+              + Add Pair Rule
+            </button>
+          </form>
+
+          <div id="exclusions-list" class="flex flex-wrap gap-2">
+            <!-- Populated dynamically -->
           </div>
         </div>
 
@@ -618,6 +648,26 @@
     </div>
   </div>
 
+  <!-- Single Participant Redraw Confirmation Modal -->
+  <div id="redraw-person-modal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-[#062c22] border border-amber-400/50 rounded-3xl max-w-md w-full p-6 shadow-2xl">
+      <h3 class="font-festive text-xl font-bold text-white mb-2">🔄 Reset Single Draw?</h3>
+      <p class="text-xs sm:text-sm text-emerald-100/90 mb-5 leading-relaxed">
+        Reset <strong id="redraw-target-person" class="text-amber-300">Participant</strong>'s draw? Only their draw is cleared, their recipient returns to the pool, and their phone unlocks automatically on refresh.
+      </p>
+      <div class="flex items-center justify-end gap-3">
+        <button id="cancel-redraw-btn" type="button"
+          class="px-4 py-2.5 rounded-xl text-xs font-semibold bg-emerald-950 text-emerald-200 border border-emerald-700 hover:bg-emerald-900 cursor-pointer">
+          Cancel
+        </button>
+        <button id="confirm-redraw-btn" type="button"
+          class="px-4 py-2.5 rounded-xl text-xs font-bold bg-amber-400 hover:bg-amber-300 text-slate-950 cursor-pointer">
+          Yes, Allow Redraw
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- Firebase v11 Modular SDKs & Application Logic -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
@@ -660,266 +710,13 @@
     let showAdminSpoilers = false;
     let isInAdminScreen = false;
     let pendingDrawerName = null;
+    let pendingRedrawPersonName = null;
 
     function getDeviceLockKey(eventId) {
-      return `bunotan_locked_draw_${eventId || EVENT_DOC_ID}`;
-    }
-
-    function getDeviceLockedDraw(eventId) {
-      try {
-        const raw = localStorage.getItem(getDeviceLockKey(eventId));
-        return raw ? JSON.parse(raw) : null;
-      } catch (e) {
-        return null;
-      }
-    }
-
-    function saveDeviceLockedDraw(eventId, payload) {
-      try {
-        localStorage.setItem(getDeviceLockKey(eventId), JSON.stringify(payload));
-      } catch (e) {
-        console.warn("Unable to write device lock to localStorage:", e);
-      }
-    }
-
-    function clearDeviceLockedDraw(eventId) {
-      try {
-        localStorage.removeItem(getDeviceLockKey(eventId));
-      } catch (e) {}
-    }
-
-    const views = {
-      loading: document.getElementById("view-loading"),
-      waiting: document.getElementById("view-waiting"),
-      participant: document.getElementById("view-participant"),
-      admin: document.getElementById("view-admin")
-    };
-
-    // -------------------------------------------------------------
-    // 3. UI UTILITIES (Status Pill, Toast, Snow, Confetti, Copy)
-    // -------------------------------------------------------------
-    function setCloudStatus(state, text) {
-      const pill = document.getElementById("cloud-status-pill");
-      const dot = document.getElementById("cloud-status-dot");
-      const label = document.getElementById("cloud-status-text");
-
-      label.textContent = text;
-      if (state === "connected") {
-        pill.className = "inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-950/95 border border-emerald-500/50 text-emerald-300 font-medium";
-        dot.className = "w-2 h-2 rounded-full bg-emerald-400";
-      } else if (state === "error") {
-        pill.className = "inline-flex items-center gap-2 px-3 py-1 rounded-full bg-red-950/95 border border-red-500/60 text-red-200 font-medium";
-        dot.className = "w-2 h-2 rounded-full bg-red-400";
-      } else {
-        pill.className = "inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-950/90 border border-emerald-800 text-emerald-300 font-medium";
-        dot.className = "w-2 h-2 rounded-full bg-amber-400 animate-pulse";
-      }
-    }
-
-    function showToast(message, type = "info") {
-      const toast = document.getElementById("toast");
-      const icon = document.getElementById("toast-icon");
-      const msg = document.getElementById("toast-msg");
-
-      toast.className = "fixed top-4 left-1/2 -translate-x-1/2 z-50 max-w-md w-[92%] px-4 py-3 rounded-xl shadow-2xl border text-sm font-medium transition-all duration-300 flex items-center gap-2.5";
-
-      if (type === "error") {
-        toast.classList.add("bg-red-950/95", "border-red-500/70", "text-red-100");
-        icon.textContent = "⚠️";
-      } else if (type === "success") {
-        toast.classList.add("bg-emerald-950/95", "border-amber-400/70", "text-amber-100");
-        icon.textContent = "🎄";
-      } else {
-        toast.classList.add("bg-slate-900/95", "border-emerald-600/70", "text-white");
-        icon.textContent = "✨";
-      }
-
-      msg.textContent = message;
-      toast.classList.remove("hidden");
-
-      clearTimeout(window.__toastTimer);
-      window.__toastTimer = setTimeout(() => {
-        toast.classList.add("hidden");
-      }, 4200);
-    }
-
-    function copyTextFallback(text) {
-      const textarea = document.createElement("textarea");
-      textarea.value = text;
-      textarea.style.position = "fixed";
-      textarea.style.opacity = "0";
-      document.body.appendChild(textarea);
-      textarea.select();
-      try {
-        document.execCommand("copy");
-        showToast("Invite message copied to clipboard!", "success");
-      } catch (err) {
-        showToast("Could not copy automatically. Please copy the page link manually.", "error");
-      }
-      document.body.removeChild(textarea);
-    }
-
-    function escapeHtml(str) {
-      const div = document.createElement("div");
-      div.textContent = str;
-      return div.innerHTML;
-    }
-
-    function initSnow() {
-      const container = document.getElementById("snow-container");
-      const glyphs = ["❄", "❅", "✦", "•"];
-      for (let i = 0; i < 24; i++) {
-        const flake = document.createElement("div");
-        flake.className = "snowflake";
-        flake.textContent = glyphs[i % glyphs.length];
-        flake.style.left = `${Math.random() * 100}vw`;
-        flake.style.fontSize = `${10 + Math.random() * 12}px`;
-        flake.style.animationDuration = `${9 + Math.random() * 14}s`;
-        flake.style.animationDelay = `${-Math.random() * 15}s`;
-        container.appendChild(flake);
-      }
-    }
-
-    function launchConfetti() {
-      const canvas = document.getElementById("confetti-canvas");
-      const ctx = canvas.getContext("2d");
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
-
-      const colors = ["#fbbf24", "#ef4444", "#10b981", "#fde68a", "#ffffff"];
-      const particles = Array.from({ length: 100 }, () => ({
-        x: canvas.width / 2,
-        y: canvas.height * 0.42,
-        vx: (Math.random() - 0.5) * 14,
-        vy: (Math.random() - 0.85) * 14,
-        size: 5 + Math.random() * 6,
-        color: colors[Math.floor(Math.random() * colors.length)],
-        rotation: Math.random() * 360,
-        vRot: (Math.random() - 0.5) * 12
-      }));
-
-      let frames = 0;
-      function animateConfetti() {
-        frames++;
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-        particles.forEach(p => {
-          p.x += p.vx;
-          p.y += p.vy;
-          p.vy += 0.35;
-          p.rotation += p.vRot;
-
-          ctx.save();
-          ctx.translate(p.x, p.y);
-          ctx.rotate((p.rotation * Math.PI) / 180);
-          ctx.fillStyle = p.color;
-          ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
-          ctx.restore();
-        });
-
-        if (frames < 110) {
-          requestAnimationFrame(animateConfetti);
-        } else {
-          ctx.clearRect(0, 0, canvas.width, canvas.height);
-        }
-      }
-      requestAnimationFrame(animateConfetti);
-    }
-
-    // -------------------------------------------------------------
-    // 4. VIEW CONTROLLER & RENDERING
-    // -------------------------------------------------------------
-    function showView(target) {
-      Object.values(views).forEach(el => el.classList.add("hidden"));
-      views[target].classList.remove("hidden");
-
-      const backBtn = document.getElementById("back-to-draw-btn");
-      if (target === "admin") {
-        isInAdminScreen = true;
-        backBtn.classList.remove("hidden");
-      } else {
-        isInAdminScreen = false;
-        backBtn.classList.add("hidden");
-      }
-    }
-
-    function renderLockedRevealCard(lockPayload) {
-      const giftBox = document.getElementById("gift-box");
-      giftBox.classList.remove("shaking");
-      giftBox.classList.add("opened");
-
-      document.getElementById("reveal-drawer-name").textContent = lockPayload.drawer;
-      document.getElementById("reveal-recipient-name").textContent = lockPayload.target;
-
-      const rulesBox = document.getElementById("reveal-rules-box");
-      if (lockPayload.notes && lockPayload.notes.trim()) {
-        document.getElementById("reveal-rules-text").textContent = lockPayload.notes.trim();
-        rulesBox.classList.remove("hidden");
-      } else {
-        rulesBox.classList.add("hidden");
-      }
-
-      const formattedTime = lockPayload.timestamp
-        ? new Date(lockPayload.timestamp).toLocaleString([], {
-            month: "short",
-            day: "numeric",
-            hour: "2-digit",
-            minute: "2-digit"
-          })
-        : "Locked";
-
-      document.getElementById("reveal-timestamp").textContent = `Locked in vault • ${formattedTime}`;
-      document.getElementById("box-status-caption").textContent = "Mystery Gift Box Opened & Locked!";
-
-      // Permanently hide dropdown form on this device
-      document.getElementById("draw-form-container").classList.add("hidden");
-      document.getElementById("reveal-result-container").classList.remove("hidden");
-    }
-
-    function renderUnlockedDrawForm(participants) {
-      const giftBox = document.getElementById("gift-box");
-      giftBox.classList.remove("opened", "shaking");
-      document.getElementById("box-status-caption").textContent = "Sealed Mystery Box • One Draw Only";
-
-      document.getElementById("reveal-result-container").classList.add("hidden");
-      document.getElementById("draw-form-container").classList.remove("hidden");
-
-      // Populate dropdown ONLY with participants who haven't drawn yet (drawn === false)
-      const selectEl = document.getElementById("participant-select");
-      const previousVal = selectEl.value;
-      const undrawnParticipants = participants.filter(p => !p.drawn);
-
-      selectEl.innerHTML = "";
-      if (undrawnParticipants.length === 0) {
-        const opt = document.createElement("option");
-        opt.value = "";
-        opt.textContent = "All mystery gift boxes have been opened!";
-        selectEl.appendChild(opt);
-        selectEl.disabled = true;
-        document.getElementById("unlock-box-btn").disabled = true;
-      } else {
-        selectEl.disabled = false;
-        document.getElementById("unlock-box-btn").disabled = false;
-
-        const defaultOpt = document.createElement("option");
-        defaultOpt.value = "";
-        defaultOpt.textContent = "-- Choose your name --";
-        selectEl.appendChild(defaultOpt);
-
-        undrawnParticipants.forEach(p => {
-          const opt = document.createElement("option");
-          opt.value = p.name;
-          opt.textContent = p.name;
-          selectEl.appendChild(opt);
-        });
-
-        if (previousVal && undrawnParticipants.some(p => p.name === previousVal)) {
-          selectEl.value = previousVal;
-        }
-      }
-    }
-
+// ... existing code ... -->
     function renderAdminDashboard(data) {
       const participants = data.participants || [];
+      const exclusions = Array.isArray(data.exclusions) ? data.exclusions : [];
       const drawnCount = participants.filter(p => Boolean(p.drawn)).length;
       const pct = participants.length > 0 ? Math.round((drawnCount / participants.length) * 100) : 0;
 
@@ -945,6 +742,10 @@
           }
         }
 
+        const actionCellHtml = isDrawn
+          ? `<button type="button" data-redraw-name="${escapeHtml(p.name)}" class="redraw-row-btn px-3 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/30 border border-amber-400/45 text-amber-200 text-xs font-semibold transition cursor-pointer">🔄 Redraw</button>`
+          : `<span class="text-[11px] text-emerald-500/60">—</span>`;
+
         tr.innerHTML = `
           <td class="py-3.5 px-5 font-semibold text-white">${escapeHtml(p.name)}</td>
           <td class="py-3.5 px-5">
@@ -954,9 +755,53 @@
             }
           </td>
           <td class="py-3.5 px-5">${drewCellHtml}</td>
+          <td class="py-3.5 px-5 text-right">${actionCellHtml}</td>
         `;
         tbody.appendChild(tr);
       });
+
+      // Populate Couples / Exclusion dropdowns and chips
+      const selA = document.getElementById("exclusion-person-a");
+      const selB = document.getElementById("exclusion-person-b");
+      const prevA = selA.value;
+      const prevB = selB.value;
+
+      selA.innerHTML = '<option value="">-- Person 1 --</option>';
+      selB.innerHTML = '<option value="">-- Person 2 --</option>';
+
+      participants.forEach(p => {
+        const optA = document.createElement("option");
+        optA.value = p.name;
+        optA.textContent = p.name;
+        selA.appendChild(optA);
+
+        const optB = document.createElement("option");
+        optB.value = p.name;
+        optB.textContent = p.name;
+        selB.appendChild(optB);
+      });
+
+      if (prevA) selA.value = prevA;
+      if (prevB) selB.value = prevB;
+
+      const exclusionsListEl = document.getElementById("exclusions-list");
+      exclusionsListEl.innerHTML = "";
+      if (exclusions.length === 0) {
+        exclusionsListEl.innerHTML = '<span class="text-xs text-emerald-400/65">No pair rules added yet.</span>';
+      } else {
+        exclusions.forEach((pair, idx) => {
+          const a = Array.isArray(pair) ? pair[0] : pair?.a;
+          const b = Array.isArray(pair) ? pair[1] : pair?.b;
+          if (!a || !b) return;
+          const chip = document.createElement("span");
+          chip.className = "inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-emerald-950 border border-amber-400/35 text-xs text-amber-200 font-medium";
+          chip.innerHTML = `
+            <span>🚫 ${escapeHtml(a)} ↔ ${escapeHtml(b)}</span>
+            <button type="button" data-remove-exclusion="${idx}" class="remove-exclusion-btn text-red-300 hover:text-red-200 font-bold cursor-pointer" title="Remove rule">✕</button>
+          `;
+          exclusionsListEl.appendChild(chip);
+        });
+      }
     }
 
     function syncUIWithFirestore(data) {
@@ -987,8 +832,20 @@
         data.notes || "Select your name below to unlock your mystery gift box!";
       document.getElementById("progress-pill").textContent = `${drawnCount} / ${participants.length} Opened`;
 
-      // Check permanent localStorage device lock
-      const lockedDraw = getDeviceLockedDraw(eventId);
+      // Check permanent localStorage device lock and automatically clear if admin requested redraw for this drawer
+      let lockedDraw = getDeviceLockedDraw(eventId);
+      if (lockedDraw && lockedDraw.drawer) {
+        const drawerRecord = participants.find(p => p.name === lockedDraw.drawer);
+        const matchesRedrawRequest =
+          typeof data.redrawRequestFor === "string" &&
+          data.redrawRequestFor.trim().toLowerCase() === lockedDraw.drawer.trim().toLowerCase();
+
+        if (!drawerRecord || !drawerRecord.drawn || matchesRedrawRequest) {
+          clearDeviceLockedDraw(eventId);
+          lockedDraw = null;
+        }
+      }
+
       if (lockedDraw && lockedDraw.drawer && lockedDraw.target) {
         renderLockedRevealCard(lockedDraw);
       } else {
@@ -1012,40 +869,67 @@
     }
 
     // -------------------------------------------------------------
-    // 5. DERANGEMENT-SAFE ATOMIC DRAW ALGORITHM (FIRESTORE TRANSACTION)
+    // 5. DERANGEMENT & EXCLUSION-SAFE ATOMIC DRAW ALGORITHM
     // -------------------------------------------------------------
-    function selectRecipientSafely(participants, drawerName) {
+    function isPairExcluded(nameA, nameB, exclusions = []) {
+      if (!nameA || !nameB) return false;
+      const a = nameA.trim().toLowerCase();
+      const b = nameB.trim().toLowerCase();
+      if (a === b) return true;
+      return exclusions.some(pair => {
+        const rawA = Array.isArray(pair) ? pair[0] : pair?.a;
+        const rawB = Array.isArray(pair) ? pair[1] : pair?.b;
+        const pA = (rawA || "").trim().toLowerCase();
+        const pB = (rawB || "").trim().toLowerCase();
+        return (pA === a && pB === b) || (pA === b && pB === a);
+      });
+    }
+
+    function canFinishRemainingDraws(undrawnNames, availableTargets, exclusions) {
+      if (undrawnNames.length === 0) return true;
+      const [firstDrawer, ...restDrawers] = undrawnNames;
+      for (const candidate of availableTargets) {
+        if (!isPairExcluded(firstDrawer, candidate, exclusions)) {
+          const nextTargets = availableTargets.filter(t => t !== candidate);
+          if (canFinishRemainingDraws(restDrawers, nextTargets, exclusions)) {
+            return true;
+          }
+        }
+      }
+      return false;
+    }
+
+    function selectRecipientSafely(participants, drawerName, exclusions = []) {
       const alreadyTakenTargets = new Set(
         participants.map(p => p.drew).filter(Boolean)
       );
 
-      // Eligible targets: not already drawn by someone else, and not the drawer themselves
+      // Eligible targets: not already drawn, not self, and not in an excluded pair
       const availableTargets = participants
         .map(p => p.name)
-        .filter(name => name !== drawerName && !alreadyTakenTargets.has(name));
+        .filter(name => !alreadyTakenTargets.has(name) && !isPairExcluded(drawerName, name, exclusions));
 
       if (availableTargets.length === 0) {
-        throw new Error("No valid recipients remaining. Please contact the organizer.");
+        throw new Error("No valid recipients remaining under current exclusion rules. Ask the organizer to reset one more participant so valid options exist.");
       }
 
-      // Remaining people who haven't opened their box yet (excluding current drawer)
-      const remainingOtherDrawers = participants.filter(
-        p => !p.drawn && p.name !== drawerName
-      );
+      const otherUndrawnDrawers = participants
+        .filter(p => !p.drawn && p.name !== drawerName)
+        .map(p => p.name);
 
-      // Deadlock / Self-Draw Prevention:
-      // If only 1 other person hasn't drawn yet (meaning 2 undrawn people remain including drawer),
-      // and that last person's name is still in availableTargets, current drawer MUST pick them
-      // so the final person is never left with only their own name!
-      if (remainingOtherDrawers.length === 1) {
-        const lastPersonName = remainingOtherDrawers[0].name;
-        if (availableTargets.includes(lastPersonName)) {
-          return lastPersonName;
-        }
-      }
+      const allUnclaimedTargets = participants
+        .map(p => p.name)
+        .filter(name => !alreadyTakenTargets.has(name));
 
-      const randomIdx = Math.floor(Math.random() * availableTargets.length);
-      return availableTargets[randomIdx];
+      // Deadlock / derangement lookahead so remaining undrawn participants can all be validly matched
+      const deadlockSafeTargets = availableTargets.filter(candidate => {
+        const remainingTargets = allUnclaimedTargets.filter(t => t !== candidate);
+        return canFinishRemainingDraws(otherUndrawnDrawers, remainingTargets, exclusions);
+      });
+
+      const pool = deadlockSafeTargets.length > 0 ? deadlockSafeTargets : availableTargets;
+      const randomIdx = Math.floor(Math.random() * pool.length);
+      return pool[randomIdx];
     }
 
     async function executeAtomicGiftBoxDraw(selectedName) {
@@ -1070,6 +954,7 @@
           const data = snap.data();
           const eventId = data.eventId || EVENT_DOC_ID;
           const participants = [...(data.participants || [])];
+          const exclusions = Array.isArray(data.exclusions) ? data.exclusions : [];
           const idx = participants.findIndex(p => p.name === selectedName);
 
           if (idx === -1) {
@@ -1083,7 +968,7 @@
             throw new Error(`${person.name} has already opened their mystery gift box!`);
           }
 
-          const chosenTarget = selectRecipientSafely(participants, person.name);
+          const chosenTarget = selectRecipientSafely(participants, person.name, exclusions);
           const nowIso = new Date().toISOString();
 
           person.drawn = true;
@@ -1091,7 +976,15 @@
           person.drawnAt = nowIso;
           participants[idx] = person;
 
-          transaction.update(eventDocRef, { participants });
+          const updatePayload = { participants };
+          if (
+            typeof data.redrawRequestFor === "string" &&
+            data.redrawRequestFor.trim().toLowerCase() === person.name.trim().toLowerCase()
+          ) {
+            updatePayload.redrawRequestFor = null;
+          }
+
+          transaction.update(eventDocRef, updatePayload);
 
           lockedPayload = {
             eventId,
@@ -1124,206 +1017,20 @@
     // -------------------------------------------------------------
     // 6. EVENT LISTENERS (PARTICIPANT, CONFIRMATION, ORGANIZER)
     // -------------------------------------------------------------
-    document.getElementById("unlock-box-btn").addEventListener("click", () => {
-      const selectedName = document.getElementById("participant-select").value;
-      if (!selectedName) {
-        showToast("Please choose your name from the dropdown first.", "error");
-        return;
-      }
-
-      const eventId = currentEventData?.eventId || EVENT_DOC_ID;
-      if (getDeviceLockedDraw(eventId)) {
-        showToast("This device has already completed its draw.", "error");
-        return;
-      }
-
-      pendingDrawerName = selectedName;
-      document.getElementById("confirm-person-name").textContent = selectedName;
-      document.getElementById("confirm-identity-modal").classList.remove("hidden");
-    });
-
-    document.getElementById("cancel-identity-btn").addEventListener("click", () => {
-      pendingDrawerName = null;
-      document.getElementById("confirm-identity-modal").classList.add("hidden");
-    });
-
-    document.getElementById("proceed-draw-btn").addEventListener("click", () => {
-      document.getElementById("confirm-identity-modal").classList.add("hidden");
-      if (pendingDrawerName) {
-        const nameToDraw = pendingDrawerName;
-        pendingDrawerName = null;
-        executeAtomicGiftBoxDraw(nameToDraw);
-      }
-    });
-
-    // Subtle Footer "Organizer Admin" & Waiting Screen Setup Button
-    function openAdminScreen() {
-      isInAdminScreen = true;
-      syncUIWithFirestore(currentEventData);
-    }
-
-    document.getElementById("footer-admin-link").addEventListener("click", openAdminScreen);
-    document.getElementById("waiting-organizer-btn").addEventListener("click", openAdminScreen);
-
-    document.getElementById("back-to-draw-btn").addEventListener("click", () => {
-      isInAdminScreen = false;
-      syncUIWithFirestore(currentEventData);
-    });
-
-    // Live participant counter in Setup textarea
-    document.getElementById("setup-participants").addEventListener("input", (e) => {
-      const count = e.target.value
-        .split("\n")
-        .map(n => n.trim())
-        .filter(Boolean).length;
-      document.getElementById("setup-count-badge").textContent = `${count} name${count === 1 ? "" : "s"}`;
-    });
-
-    // First-Time Organizer Setup Form Submit
-    document.getElementById("setup-form").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const title = document.getElementById("setup-title").value.trim();
-      const password = document.getElementById("setup-password").value.trim();
-      const notes = document.getElementById("setup-notes").value.trim();
-      const rawLines = document.getElementById("setup-participants").value
-        .split("\n")
-        .map(n => n.trim())
-        .filter(Boolean);
-
-      const uniqueNames = [];
-      const seenLower = new Set();
-      for (const name of rawLines) {
-        const lower = name.toLowerCase();
-        if (!seenLower.has(lower)) {
-          seenLower.add(lower);
-          uniqueNames.push(name);
-        }
-      }
-
-      if (uniqueNames.length < 3) {
-        showToast("Please enter at least 3 unique participant names.", "error");
-        return;
-      }
-
-      const submitBtn = document.getElementById("setup-submit-btn");
-      submitBtn.disabled = true;
-      submitBtn.textContent = "Launching Bunotan...";
-
-      try {
-        const newEventId = `evt_${Date.now()}`;
-        const participants = uniqueNames.map(name => ({
-          name,
-          drawn: false,
-          drew: null,
-          drawnAt: null
-        }));
-
+// ... existing code ... -->
         await setDoc(eventDocRef, {
           eventId: newEventId,
           title,
           adminPassword: password,
           notes,
           participants,
+          exclusions: [],
+          redrawRequestFor: null,
           createdAt: new Date().toISOString()
         });
 
         isAdminAuthenticated = true;
-        showToast("Bunotan is live! Share the link with your group.", "success");
-      } catch (err) {
-        showToast("Cloud save error: " + err.message, "error");
-      } finally {
-        submitBtn.disabled = false;
-        submitBtn.textContent = "🎄 Launch Bunotan Event";
-      }
-    });
-
-    // Organizer Password Login Submit
-    document.getElementById("admin-login-form").addEventListener("submit", (e) => {
-      e.preventDefault();
-      if (!currentEventData) return;
-
-      const entered = document.getElementById("admin-password-input").value.trim();
-      if (entered === currentEventData.adminPassword) {
-        isAdminAuthenticated = true;
-        document.getElementById("admin-password-input").value = "";
-        syncUIWithFirestore(currentEventData);
-        showToast("Organizer vault unlocked!", "success");
-      } else {
-        showToast("Incorrect Admin Password.", "error");
-      }
-    });
-
-    // Reveal / Hide Pairings Toggle in Master Table
-    document.getElementById("toggle-spoilers-btn").addEventListener("click", () => {
-      showAdminSpoilers = !showAdminSpoilers;
-      document.getElementById("spoiler-eye-icon").textContent = showAdminSpoilers ? "🙈" : "👁️";
-      document.getElementById("spoiler-btn-label").textContent = showAdminSpoilers
-        ? "Hide Pairings"
-        : "Reveal All Pairings";
-      if (currentEventData) {
-        renderAdminDashboard(currentEventData);
-      }
-    });
-
-    // Copy Invite Message
-    document.getElementById("copy-link-btn").addEventListener("click", () => {
-      const title = currentEventData?.title || "Christmas Bunotan";
-      const notes = currentEventData?.notes ? `\n🎁 Rules: ${currentEventData.notes}` : "";
-      const inviteMsg = `🎄 You're invited to our ${title}!${notes}\n\nOpen the link below, pick your name, and open your Mystery Gift Box once to see who you're buying a gift for:\n🔗 ${window.location.href}`;
-      copyTextFallback(inviteMsg);
-    });
-
-    // Add Late Joiner
-    document.getElementById("add-participant-form").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const input = document.getElementById("new-participant-name");
-      const newName = input.value.trim();
-      if (!newName || !currentEventData) return;
-
-      try {
-        await runTransaction(db, async (transaction) => {
-          const snap = await transaction.get(eventDocRef);
-          if (!snap.exists()) throw new Error("Event not found.");
-
-          const data = snap.data();
-          const participants = [...(data.participants || [])];
-
-          if (participants.some(p => p.name.toLowerCase() === newName.toLowerCase())) {
-            throw new Error("That name is already in the list.");
-          }
-
-          const undrawnCount = participants.filter(p => !p.drawn).length;
-          if (participants.length > 0 && undrawnCount === 0) {
-            throw new Error("Everyone has already drawn! Reset the event to start over.");
-          }
-
-          participants.push({
-            name: newName,
-            drawn: false,
-            drew: null,
-            drawnAt: null
-          });
-
-          transaction.update(eventDocRef, { participants });
-        });
-
-        input.value = "";
-        showToast(`${newName} added to the Bunotan!`, "success");
-      } catch (err) {
-        showToast(err.message || "Could not add participant.", "error");
-      }
-    });
-
-    // Reset Device Lock (Admin Only - Clears localStorage lock on current browser)
-    document.getElementById("reset-device-lock-btn").addEventListener("click", () => {
-      const eventId = currentEventData?.eventId || EVENT_DOC_ID;
-      clearDeviceLockedDraw(eventId);
-      showToast("Device lock cleared for this browser!", "success");
-      if (currentEventData) {
-        renderUnlockedDrawForm(currentEventData.participants || []);
-      }
-    });
-
+// ... existing code ... -->
     // Reset Entire Event Modal Flow
     document.getElementById("reset-event-btn").addEventListener("click", () => {
       document.getElementById("reset-modal").classList.remove("hidden");
@@ -1344,6 +1051,118 @@
         showToast("Event reset! You can initialize a new Bunotan now.", "success");
       } catch (err) {
         showToast("Failed to reset event: " + err.message, "error");
+      }
+    });
+
+    // Single Participant Redraw Flow (Admin Table Action)
+    document.getElementById("admin-table-body").addEventListener("click", (e) => {
+      const btn = e.target.closest(".redraw-row-btn");
+      if (!btn) return;
+      const personName = btn.getAttribute("data-redraw-name");
+      if (!personName) return;
+
+      pendingRedrawPersonName = personName;
+      document.getElementById("redraw-target-person").textContent = personName;
+      document.getElementById("redraw-person-modal").classList.remove("hidden");
+    });
+
+    document.getElementById("cancel-redraw-btn").addEventListener("click", () => {
+      pendingRedrawPersonName = null;
+      document.getElementById("redraw-person-modal").classList.add("hidden");
+    });
+
+    document.getElementById("confirm-redraw-btn").addEventListener("click", async () => {
+      document.getElementById("redraw-person-modal").classList.add("hidden");
+      const targetPerson = pendingRedrawPersonName;
+      pendingRedrawPersonName = null;
+      if (!targetPerson) return;
+
+      try {
+        await runTransaction(db, async (transaction) => {
+          const snap = await transaction.get(eventDocRef);
+          if (!snap.exists()) throw new Error("Event not found.");
+
+          const data = snap.data();
+          const participants = [...(data.participants || [])];
+          const idx = participants.findIndex(p => p.name === targetPerson);
+          if (idx === -1) throw new Error("Participant not found.");
+
+          participants[idx] = {
+            ...participants[idx],
+            drawn: false,
+            drew: null,
+            drawnAt: null
+          };
+
+          transaction.update(eventDocRef, {
+            participants,
+            redrawRequestFor: targetPerson
+          });
+        });
+
+        showToast(`${targetPerson}'s draw was reset! Their recipient is back in the pool.`, "success");
+      } catch (err) {
+        showToast(err.message || "Could not reset participant's draw.", "error");
+      }
+    });
+
+    // Add / Remove Couples Exclusion Pairs (stored as [[a, b], ...])
+    document.getElementById("add-exclusion-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const personA = document.getElementById("exclusion-person-a").value.trim();
+      const personB = document.getElementById("exclusion-person-b").value.trim();
+
+      if (!personA || !personB) {
+        showToast("Please select both people for the exclusion rule.", "error");
+        return;
+      }
+      if (personA.toLowerCase() === personB.toLowerCase()) {
+        showToast("Please choose two different people.", "error");
+        return;
+      }
+
+      try {
+        await runTransaction(db, async (transaction) => {
+          const snap = await transaction.get(eventDocRef);
+          if (!snap.exists()) throw new Error("Event not found.");
+
+          const data = snap.data();
+          const exclusions = [...(Array.isArray(data.exclusions) ? data.exclusions : [])];
+          if (isPairExcluded(personA, personB, exclusions)) {
+            throw new Error("That exclusion pair already exists.");
+          }
+
+          exclusions.push([personA, personB]);
+          transaction.update(eventDocRef, { exclusions });
+        });
+
+        document.getElementById("exclusion-person-a").value = "";
+        document.getElementById("exclusion-person-b").value = "";
+        showToast(`Added rule: ${personA} & ${personB} cannot draw each other!`, "success");
+      } catch (err) {
+        showToast(err.message || "Could not add exclusion rule.", "error");
+      }
+    });
+
+    document.getElementById("exclusions-list").addEventListener("click", async (e) => {
+      const btn = e.target.closest(".remove-exclusion-btn");
+      if (!btn) return;
+      const removeIdx = Number(btn.getAttribute("data-remove-exclusion"));
+      if (Number.isNaN(removeIdx)) return;
+
+      try {
+        await runTransaction(db, async (transaction) => {
+          const snap = await transaction.get(eventDocRef);
+          if (!snap.exists()) throw new Error("Event not found.");
+
+          const data = snap.data();
+          const exclusions = [...(Array.isArray(data.exclusions) ? data.exclusions : [])];
+          exclusions.splice(removeIdx, 1);
+          transaction.update(eventDocRef, { exclusions });
+        });
+        showToast("Exclusion pair removed.", "info");
+      } catch (err) {
+        showToast("Could not remove exclusion pair.", "error");
       }
     });
 
