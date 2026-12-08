@@ -1171,9 +1171,21 @@
     // -------------------------------------------------------------
     async function initCloudApp() {
       initSnow();
+      setCloudStatus("connecting", "Signing in anonymously...");
+
+      const withTimeout = (promise, ms = 8000) =>
+        Promise.race([
+          promise,
+          new Promise((_, reject) =>
+            setTimeout(
+              () => reject(new Error("Connection timed out. Check your internet or Firebase Anonymous Auth.")),
+              ms
+            )
+          )
+        ]);
 
       try {
-        await signInAnonymously(auth);
+        await withTimeout(signInAnonymously(auth), 8000);
 
         onSnapshot(
           eventDocRef,
@@ -1184,13 +1196,15 @@
           (error) => {
             console.error("Firestore snapshot error:", error);
             setCloudStatus("error", "Cloud Error: Check Firestore Rules");
-            showToast("Firestore permission error. Ensure Firestore is in Test Mode.", "error");
+            showToast("Firestore error: " + error.message, "error");
+            syncUIWithFirestore(currentEventData);
           }
         );
       } catch (err) {
         console.error("Firebase Auth error:", err);
-        setCloudStatus("error", "Auth Error: Enable Anonymous Sign-in");
-        showToast("Please enable Anonymous Authentication in Firebase Console.", "error");
+        setCloudStatus("error", "Auth Error: Check Anonymous Sign-in");
+        showToast(err.message || "Please enable Anonymous Authentication in Firebase.", "error");
+        syncUIWithFirestore(currentEventData);
       }
     }
 
