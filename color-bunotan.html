@@ -1,0 +1,1831 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mystery Color Bunotan — Cloud Color Theme Draw</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-deep: #062c22;
+      --bg-darker: #041d16;
+      --bg-card: #09382c;
+      --gold-light: #fde68a;
+      --gold-main: #f59e0b;
+      --crimson: #991b1b;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: var(--bg-darker);
+      color: #f8fafc;
+      background-image:
+        radial-gradient(circle at 18% 12%, rgba(153, 27, 27, 0.28) 0%, transparent 48%),
+        radial-gradient(circle at 82% 18%, rgba(245, 158, 11, 0.16) 0%, transparent 45%),
+        radial-gradient(circle at 50% 85%, rgba(6, 44, 34, 0.9) 0%, #041d16 70%);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .font-festive {
+      font-family: 'Cinzel', serif;
+    }
+
+    /* Subtle Falling Snowflakes */
+    .snowflake {
+      position: fixed;
+      top: -12px;
+      color: rgba(255, 255, 255, 0.24);
+      user-select: none;
+      pointer-events: none;
+      z-index: 1;
+      animation: fall linear infinite;
+    }
+
+    @keyframes fall {
+      0% { transform: translateY(-10vh) rotate(0deg); }
+      100% { transform: translateY(110vh) rotate(360deg); }
+    }
+
+    /* 3D-Style Mystery Gift Box */
+    .gift-stage {
+      perspective: 900px;
+    }
+
+    .gift-box-wrapper {
+      position: relative;
+      width: 170px;
+      height: 170px;
+      margin: 0 auto;
+      transform-style: preserve-3d;
+      transition: transform 0.4s ease;
+    }
+
+    .gift-box-wrapper.shaking {
+      animation: boxShake 0.65s cubic-bezier(.36,.07,.19,.97) infinite;
+    }
+
+    @keyframes boxShake {
+      0%, 100% { transform: rotate(0deg) scale(1); }
+      15% { transform: rotate(-6deg) scale(1.03); }
+      30% { transform: rotate(6deg) scale(1.05); }
+      45% { transform: rotate(-5deg) scale(1.06); }
+      60% { transform: rotate(5deg) scale(1.05); }
+      75% { transform: rotate(-3deg) scale(1.03); }
+    }
+
+    .gift-lid {
+      position: absolute;
+      top: 18px;
+      left: 10px;
+      width: 150px;
+      height: 36px;
+      background: linear-gradient(135deg, #dc2626, #991b1b);
+      border: 2px solid #fbbf24;
+      border-radius: 10px;
+      z-index: 20;
+      box-shadow: 0 10px 20px rgba(0, 0, 0, 0.48);
+      transition: transform 0.85s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.65s ease;
+    }
+
+    .gift-lid::before {
+      content: '';
+      position: absolute;
+      left: 50%;
+      top: 0;
+      transform: translateX(-50%);
+      width: 26px;
+      height: 100%;
+      background: linear-gradient(180deg, #fde68a, #d97706);
+    }
+
+    .gift-bow {
+      position: absolute;
+      top: -18px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 54px;
+      height: 22px;
+      z-index: 21;
+    }
+    .gift-bow::before, .gift-bow::after {
+      content: '';
+      position: absolute;
+      width: 26px;
+      height: 22px;
+      border: 4px solid #fbbf24;
+      border-radius: 50% 50% 0 50%;
+      background: #f59e0b;
+    }
+    .gift-bow::before { left: 0; transform: rotate(-15deg); }
+    .gift-bow::after { right: 0; border-radius: 50% 50% 50% 0; transform: rotate(15deg); }
+
+    .gift-base {
+      position: absolute;
+      top: 52px;
+      left: 18px;
+      width: 134px;
+      height: 106px;
+      background: linear-gradient(160deg, #b91c1c, #7f1d1d);
+      border: 2px solid #f59e0b;
+      border-radius: 0 0 14px 14px;
+      z-index: 15;
+      box-shadow: 0 20px 35px rgba(0, 0, 0, 0.62), inset 0 4px 12px rgba(255, 255, 255, 0.14);
+      overflow: hidden;
+    }
+
+    .gift-base::before {
+      content: '';
+      position: absolute;
+      left: 50%;
+      top: 0;
+      transform: translateX(-50%);
+      width: 26px;
+      height: 100%;
+      background: linear-gradient(180deg, #fcd34d, #b45309);
+    }
+
+    .gift-glow {
+      position: absolute;
+      top: 38px;
+      left: 50%;
+      transform: translateX(-50%) scale(0.3);
+      width: 130px;
+      height: 65px;
+      background: radial-gradient(circle, rgba(253, 224, 71, 0.95) 0%, rgba(245, 158, 11, 0) 70%);
+      opacity: 0;
+      z-index: 16;
+      pointer-events: none;
+      transition: all 0.7s ease;
+    }
+
+    .gift-box-wrapper.opened .gift-glow {
+      opacity: 1;
+      transform: translateX(-50%) scale(1.45);
+    }
+
+    .gift-box-wrapper.opened .gift-lid {
+      transform: translateY(-82px) rotate(-18deg) scale(0.92);
+      opacity: 0.2;
+    }
+
+    .reveal-card-rise {
+      animation: cardRise 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes cardRise {
+      0% {
+        opacity: 0;
+        transform: translateY(35px) scale(0.86);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .glow-gold {
+      box-shadow: 0 0 32px rgba(245, 158, 11, 0.2), 0 14px 36px rgba(0, 0, 0, 0.5);
+    }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #041d16; }
+    ::-webkit-scrollbar-thumb { background: #14532d; border-radius: 9999px; }
+  </style>
+</head>
+<body class="antialiased selection:bg-amber-500 selection:text-slate-950 flex flex-col justify-between">
+
+  <!-- Decorative Snow Container -->
+  <div id="snow-container" aria-hidden="true"></div>
+
+  <!-- Confetti Canvas -->
+  <canvas id="confetti-canvas" class="fixed inset-0 pointer-events-none z-50"></canvas>
+
+  <!-- Toast Notification Banner -->
+  <div id="toast" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 hidden max-w-md w-[92%] px-4 py-3 rounded-xl shadow-2xl border text-sm font-medium transition-all duration-300 flex items-center gap-2.5">
+    <span id="toast-icon">✨</span>
+    <span id="toast-msg">Message</span>
+  </div>
+
+  <!-- Main App Wrapper -->
+  <div class="relative z-10 w-full max-w-3xl mx-auto px-4 pt-6 sm:pt-10 pb-8 flex-1">
+
+    <!-- Clean Festive Header -->
+    <header class="flex items-center justify-between gap-4 mb-8 pb-5 border-b border-emerald-800/70">
+      <div class="flex items-center gap-3.5">
+        <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-amber-400 via-amber-500 to-red-700 flex items-center justify-center text-2xl shadow-lg shadow-amber-500/20 shrink-0">
+          🎨
+        </div>
+        <div>
+          <span class="text-[11px] uppercase tracking-[0.22em] text-amber-400 font-bold block">
+            Holiday Secret Color Draw
+          </span>
+          <h1 id="header-event-title" class="font-festive text-xl sm:text-2xl font-bold text-white tracking-wide">
+            Mystery Color Bunotan
+          </h1>
+        </div>
+      </div>
+
+      <button id="back-to-draw-btn" type="button" class="hidden px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-900/90 text-amber-200 border border-amber-400/40 hover:bg-emerald-800 transition cursor-pointer">
+        ← Back to Gift Box
+      </button>
+    </header>
+
+    <!-- ========================================================= -->
+    <!-- VIEW 0: LOADING STATE                                     -->
+    <!-- ========================================================= -->
+    <div id="view-loading" class="py-24 text-center">
+      <div class="inline-block w-11 h-11 border-4 border-amber-400/25 border-t-amber-400 rounded-full animate-spin mb-4"></div>
+      <p class="text-emerald-200/85 text-sm font-medium">Connecting to North Pole Palette Vault...</p>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- VIEW 1: WAITING FOR ORGANIZER (WHEN NOT INITIALIZED YET)  -->
+    <!-- ========================================================= -->
+    <section id="view-waiting" class="hidden">
+      <div class="bg-[#062c22]/95 border border-amber-500/30 rounded-3xl p-8 sm:p-10 text-center glow-gold max-w-lg mx-auto">
+        <div class="w-16 h-16 rounded-2xl bg-red-900/50 border border-amber-400/40 flex items-center justify-center text-3xl mx-auto mb-4 shadow-lg">
+          🎨
+        </div>
+        <h2 class="font-festive text-2xl sm:text-3xl font-bold text-white mb-2">
+          Waiting for Organizer
+        </h2>
+        <p class="text-sm text-emerald-100/80 leading-relaxed mb-6">
+          The Mystery Color Bunotan hasn't started yet! Once the organizer launches the participant list and color palette, your Mystery Gift Box will appear here automatically.
+        </p>
+        <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-emerald-950/90 border border-emerald-700/70 text-xs text-amber-300 font-semibold">
+          <span class="w-2 h-2 rounded-full bg-amber-400 animate-ping"></span>
+          Listening for live launch...
+        </div>
+
+        <div class="mt-8 pt-5 border-t border-emerald-800/60">
+          <button id="waiting-organizer-btn" type="button"
+            class="px-4 py-2 rounded-xl text-xs font-semibold text-emerald-300/80 hover:text-amber-300 hover:bg-emerald-950/70 border border-emerald-800/80 transition cursor-pointer">
+            🔐 Organizer Login / Setup
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- VIEW 2: PARTICIPANT MYSTERY COLOR BOX DRAW                -->
+    <!-- ========================================================= -->
+    <section id="view-participant" class="hidden space-y-6">
+
+      <!-- Event Info Banner -->
+      <div class="bg-[#062c22]/95 border border-emerald-700/70 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 id="event-display-title" class="font-festive text-lg sm:text-xl font-bold text-amber-300">
+            Christmas Color Theme Bunotan 2026
+          </h2>
+          <p id="event-display-notes" class="text-xs sm:text-sm text-emerald-100/80 mt-0.5">
+            Select your name below to unlock your mystery color!
+          </p>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <span id="progress-pill" class="px-3.5 py-1.5 rounded-xl bg-emerald-950 border border-emerald-700/80 text-xs font-semibold text-emerald-300">
+            0 / 0 Opened
+          </span>
+        </div>
+      </div>
+
+      <!-- Mystery Gift Box Stage & Locked Swatch Card -->
+      <div class="bg-[#062c22]/95 border border-amber-500/30 rounded-3xl p-6 sm:p-9 glow-gold relative overflow-hidden">
+
+        <!-- Interactive 3D-Style Mystery Gift Box -->
+        <div class="gift-stage py-3 mb-4 text-center">
+          <div id="gift-box" class="gift-box-wrapper">
+            <div class="gift-glow"></div>
+            <div class="gift-lid">
+              <div class="gift-bow"></div>
+            </div>
+            <div class="gift-base flex items-center justify-center">
+              <span class="relative z-10 text-2xl drop-shadow">🎨</span>
+            </div>
+          </div>
+          <p id="box-status-caption" class="text-xs uppercase tracking-[0.2em] text-amber-300/85 font-semibold mt-2">
+            Sealed Mystery Color Box • One Draw Only
+          </p>
+        </div>
+
+        <!-- STEP A: Name Selection Form -->
+        <div id="draw-form-container" class="max-w-md mx-auto space-y-4">
+          <div>
+            <label for="participant-select" class="block text-xs font-semibold uppercase tracking-wider text-amber-300 mb-1.5">
+              Select Your Name
+            </label>
+            <select id="participant-select"
+              class="w-full px-4 py-3.5 rounded-xl bg-emerald-950 border border-emerald-700 text-white focus:outline-none focus:border-amber-400 text-sm sm:text-base cursor-pointer">
+              <option value="">-- Choose your name --</option>
+            </select>
+          </div>
+
+          <button id="unlock-box-btn" type="button"
+            class="w-full py-4 px-6 rounded-xl font-bold text-slate-950 bg-gradient-to-r from-amber-300 via-amber-400 to-amber-500 hover:from-amber-200 hover:to-amber-400 shadow-lg shadow-amber-500/25 transition transform active:scale-[0.98] cursor-pointer text-sm sm:text-base flex items-center justify-center gap-2">
+            <span>🎁</span>
+            <span id="unlock-btn-text">Reveal My Mystery Color</span>
+          </button>
+
+          <p class="text-center text-xs text-emerald-200/70 pt-1">
+            🔒 Once opened, your color draw is permanently locked to this device.
+          </p>
+        </div>
+
+        <!-- STEP B: Permanently Locked Color Swatch Reveal Card -->
+        <div id="reveal-result-container" class="hidden max-w-md mx-auto text-center reveal-card-rise">
+          <div class="bg-gradient-to-b from-amber-50 via-white to-slate-100 text-slate-900 rounded-2xl p-6 sm:p-7 border-2 border-amber-400 shadow-2xl relative">
+            <span class="inline-block px-3 py-1 rounded-full bg-slate-900 text-amber-300 text-[11px] font-bold uppercase tracking-wider mb-3">
+              🔒 Locked • Your Mystery Theme Color
+            </span>
+
+            <p class="text-xs text-slate-600 font-medium mb-3">
+              Hi <span id="reveal-drawer-name" class="font-bold text-slate-900">Participant</span>, your assigned color is:
+            </p>
+
+            <!-- Glowing Large Color Swatch Preview -->
+            <div id="reveal-swatch-box"
+              class="my-4 p-5 rounded-2xl border-2 border-slate-900/15 shadow-xl flex flex-col items-center justify-center transition-all duration-500"
+              style="background-color: #dc2626; box-shadow: 0 12px 32px rgba(220, 38, 38, 0.45);">
+              <div class="w-16 h-16 rounded-full border-4 border-white/90 shadow-lg mb-3" id="reveal-swatch-circle" style="background-color: #dc2626;"></div>
+              <h3 id="reveal-color-name" class="font-festive text-2xl sm:text-3xl font-extrabold tracking-wide text-white drop-shadow">
+                CRIMSON RED
+              </h3>
+              <span id="reveal-color-hex" class="mt-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-mono font-bold bg-black/30 text-white backdrop-blur-sm">
+                #DC2626
+              </span>
+            </div>
+
+            <div class="mb-3 py-2.5 px-3.5 rounded-xl bg-slate-900/5 border border-slate-300/80 text-xs text-slate-800 font-medium">
+              🛍️ <strong>Gift & Outfit Guide:</strong> Bring a gift, wear an outfit, or wrap your item in shades matching <strong id="reveal-guide-color-name">your color</strong>!
+            </div>
+
+            <div id="reveal-rules-box" class="hidden mb-3 py-2 px-3 rounded-lg bg-amber-100/95 border border-amber-300 text-xs text-amber-950 font-medium">
+              🎄 <span id="reveal-rules-text"></span>
+            </div>
+
+            <p id="reveal-timestamp" class="text-[11px] text-slate-500 mb-4">
+              Locked in vault
+            </p>
+
+            <div class="bg-emerald-950/10 rounded-xl p-3 text-xs text-slate-800 border border-slate-300/80">
+              📸 <strong>Screenshot this swatch card now!</strong> Your draw is saved on this device so nobody else can open another color here.
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- VIEW 3: ORGANIZER ADMIN LOGIN / SETUP / DASHBOARD         -->
+    <!-- ========================================================= -->
+    <section id="view-admin" class="hidden space-y-6">
+
+      <!-- 3A: First-Time Organizer Setup -->
+      <div id="admin-init-box" class="hidden bg-[#062c22]/95 border border-amber-500/35 rounded-3xl p-6 sm:p-8 glow-gold">
+        <div class="text-center max-w-lg mx-auto mb-7">
+          <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-400/30 text-amber-300 text-xs font-semibold mb-3">
+            🔐 Organizer Initialization
+          </div>
+          <h2 class="font-festive text-2xl sm:text-3xl font-bold text-white mb-2">
+            Set Up Mystery Color Bunotan
+          </h2>
+          <p class="text-xs sm:text-sm text-emerald-100/80">
+            Configure your participant list and customize the Mystery Color Palette below.
+          </p>
+        </div>
+
+        <form id="setup-form" class="space-y-6">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-semibold uppercase tracking-wider text-amber-300 mb-1.5">
+                Event Title *
+              </label>
+              <input id="setup-title" type="text" required value="Christmas Color Theme Bunotan 2026"
+                class="w-full px-4 py-3 rounded-xl bg-emerald-950/90 border border-emerald-700/80 text-white placeholder-emerald-500 focus:outline-none focus:border-amber-400 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold uppercase tracking-wider text-amber-300 mb-1.5">
+                Create Admin Password *
+              </label>
+              <input id="setup-password" type="password" required minlength="4" placeholder="Min. 4 characters"
+                class="w-full px-4 py-3 rounded-xl bg-emerald-950/90 border border-emerald-700/80 text-white placeholder-emerald-500 focus:outline-none focus:border-amber-400 text-sm" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-amber-300 mb-1.5">
+              Gift Budget & Theme Rules (Optional)
+            </label>
+            <input id="setup-notes" type="text" placeholder="e.g., ₱500 gift matching your color • Wear your color to the party!"
+              class="w-full px-4 py-3 rounded-xl bg-emerald-950/90 border border-emerald-700/80 text-white placeholder-emerald-500 focus:outline-none focus:border-amber-400 text-sm" />
+          </div>
+
+          <!-- Participants List -->
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <label class="block text-xs font-semibold uppercase tracking-wider text-amber-300">
+                Participants List (One name per line, min. 2) *
+              </label>
+              <span id="setup-count-badge" class="text-xs text-emerald-300 font-medium">0 names</span>
+            </div>
+            <textarea id="setup-participants" rows="5" required
+              placeholder="Ate Maria&#10;Kuya Juan&#10;Tita Liza&#10;Miguel&#10;Sofia"
+              class="w-full px-4 py-3 rounded-xl bg-emerald-950/90 border border-emerald-700/80 text-white placeholder-emerald-600 focus:outline-none focus:border-amber-400 text-sm leading-relaxed"></textarea>
+          </div>
+
+          <!-- Mystery Color Mode Toggle -->
+          <div class="bg-emerald-950/85 border border-emerald-700/75 rounded-2xl p-4 space-y-3">
+            <label class="block text-xs font-semibold uppercase tracking-wider text-amber-300">
+              Color Distribution Mode
+            </label>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <label class="flex items-start gap-3 p-3 rounded-xl border border-amber-400/50 bg-emerald-900/50 cursor-pointer">
+                <input type="radio" name="color-mode" value="unique" checked class="mt-1 accent-amber-400" />
+                <div>
+                  <span class="text-xs sm:text-sm font-bold text-white block">🎯 Unique Color per Person</span>
+                  <span class="text-[11px] text-emerald-200/80">Default: Each person gets a distinct color (requires at least 1 color per participant).</span>
+                </div>
+              </label>
+              <label class="flex items-start gap-3 p-3 rounded-xl border border-emerald-700/70 bg-emerald-950/60 cursor-pointer">
+                <input type="radio" name="color-mode" value="allow_duplicates" class="mt-1 accent-amber-400" />
+                <div>
+                  <span class="text-xs sm:text-sm font-bold text-white block">👥 Allow Duplicate Colors</span>
+                  <span class="text-[11px] text-emerald-200/80">Great for team color games where multiple people can draw the same color.</span>
+                </div>
+              </label>
+            </div>
+          </div>
+
+          <!-- Mystery Colors Pool Customizer -->
+          <div class="bg-emerald-950/85 border border-emerald-700/75 rounded-2xl p-4 sm:p-5 space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <h4 class="text-xs font-bold uppercase tracking-wider text-amber-300">
+                  🎨 Mystery Colors Pool (<span id="setup-color-count">14</span> colors)
+                </h4>
+                <p class="text-[11px] text-emerald-200/75">
+                  Tap × to remove a color, or add custom hex colors below.
+                </p>
+              </div>
+              <button type="button" id="restore-default-colors-btn"
+                class="self-start sm:self-auto px-3 py-1.5 rounded-lg text-[11px] font-semibold bg-emerald-900 hover:bg-emerald-800 text-amber-200 border border-emerald-700 transition cursor-pointer">
+                ↺ Restore 14 Presets
+              </button>
+            </div>
+
+            <!-- Active Color Swatch Chips -->
+            <div id="setup-colors-pool" class="flex flex-wrap gap-2 max-h-48 overflow-y-auto p-1">
+              <!-- Populated dynamically -->
+            </div>
+
+            <!-- Add Custom Color Row -->
+            <div class="pt-2 border-t border-emerald-800/70 flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+              <div class="flex items-center gap-2 flex-1">
+                <input id="custom-color-hex" type="color" value="#e11d48"
+                  class="w-11 h-10 rounded-lg bg-emerald-900 border border-emerald-600 cursor-pointer shrink-0 p-0.5" title="Pick swatch color" />
+                <input id="custom-color-name" type="text" placeholder="Custom color name (e.g., Candy Cane Pink)"
+                  class="flex-1 px-3.5 py-2.5 rounded-xl bg-emerald-900/90 border border-emerald-700 text-white placeholder-emerald-500 text-xs sm:text-sm focus:outline-none focus:border-amber-400" />
+              </div>
+              <button type="button" id="add-custom-color-btn"
+                class="px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-xs sm:text-sm transition cursor-pointer shrink-0">
+                + Add Color
+              </button>
+            </div>
+          </div>
+
+          <button type="submit" id="setup-submit-btn"
+            class="w-full py-3.5 px-6 rounded-xl font-bold text-slate-950 bg-gradient-to-r from-amber-300 via-amber-400 to-amber-500 hover:from-amber-200 hover:to-amber-400 shadow-lg shadow-amber-500/25 transition cursor-pointer text-sm sm:text-base">
+            🎨 Launch Color Bunotan Event
+          </button>
+        </form>
+      </div>
+
+      <!-- 3B: Organizer Password Login -->
+      <div id="admin-login-box" class="hidden max-w-md mx-auto bg-[#062c22]/95 border border-amber-500/35 rounded-3xl p-6 sm:p-8 glow-gold">
+        <div class="text-center mb-6">
+          <div class="w-12 h-12 rounded-2xl bg-amber-500/15 border border-amber-400/30 flex items-center justify-center text-2xl mx-auto mb-3">
+            🔐
+          </div>
+          <h2 class="font-festive text-xl sm:text-2xl font-bold text-white">Organizer Color Vault</h2>
+          <p class="text-xs sm:text-sm text-emerald-200/75 mt-1">
+            Enter your Admin Password to manage colors, redraws, or view the master report.
+          </p>
+        </div>
+
+        <form id="admin-login-form" class="space-y-4">
+          <input id="admin-password-input" type="password" required placeholder="Enter Organizer Admin Password"
+            class="w-full px-4 py-3.5 rounded-xl bg-emerald-950 border border-emerald-700 text-white placeholder-emerald-500 focus:outline-none focus:border-amber-400 text-sm" />
+          <button type="submit"
+            class="w-full py-3.5 rounded-xl font-bold text-slate-950 bg-gradient-to-r from-amber-300 to-amber-500 hover:from-amber-200 hover:to-amber-400 transition cursor-pointer text-sm">
+            Unlock Admin Dashboard
+          </button>
+        </form>
+      </div>
+
+      <!-- 3C: Unlocked Organizer Master Dashboard -->
+      <div id="admin-dashboard-box" class="hidden space-y-6">
+
+        <!-- Share Invite Banner -->
+        <div class="bg-gradient-to-r from-emerald-950 to-[#062c22] border border-amber-400/35 rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="text-[11px] uppercase tracking-wider text-amber-300 font-bold">Live & Synchronized</span>
+              <span id="admin-mode-badge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-900 border border-emerald-600 text-emerald-200">
+                Unique Colors
+              </span>
+            </div>
+            <h3 class="text-base sm:text-lg font-bold text-white mt-0.5">Share this link in your group chat!</h3>
+            <p class="text-xs text-emerald-100/80 mt-1">
+              Everyone draws from this live cloud palette. Once a guest reveals their color, their device locks permanently.
+            </p>
+          </div>
+          <button id="copy-link-btn" type="button"
+            class="shrink-0 px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-xs sm:text-sm transition cursor-pointer shadow-md">
+            🔗 Copy Invite Message
+          </button>
+        </div>
+
+        <!-- Master Color Report Table -->
+        <div class="bg-[#062c22]/95 border border-emerald-700/75 rounded-3xl overflow-hidden shadow-2xl">
+          <div class="p-5 sm:p-6 border-b border-emerald-800/80 space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <h3 class="font-festive text-lg sm:text-xl font-bold text-white">Master Color Report</h3>
+                <p id="admin-stats-summary" class="text-xs text-emerald-300 mt-0.5">Loading participants...</p>
+              </div>
+
+              <button id="toggle-spoilers-btn" type="button"
+                class="self-start sm:self-auto px-3.5 py-2 rounded-xl text-xs font-semibold bg-emerald-950 border border-amber-400/40 text-amber-300 hover:bg-emerald-900 transition cursor-pointer flex items-center gap-1.5">
+                <span id="spoiler-eye-icon">👁️</span>
+                <span id="spoiler-btn-label">Reveal All Colors</span>
+              </button>
+            </div>
+
+            <div class="w-full h-2.5 bg-emerald-950 rounded-full overflow-hidden border border-emerald-800">
+              <div id="admin-progress-bar" class="h-full bg-gradient-to-r from-amber-400 to-emerald-400 transition-all duration-500" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-emerald-950/90 text-[11px] uppercase tracking-wider text-emerald-300 border-b border-emerald-800">
+                  <th class="py-3.5 px-5">Participant</th>
+                  <th class="py-3.5 px-5">Status</th>
+                  <th class="py-3.5 px-5">Assigned Color</th>
+                  <th class="py-3.5 px-5 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="admin-table-body" class="divide-y divide-emerald-800/50 text-sm">
+                <!-- Populated dynamically -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Live Palette Manager (Add new colors anytime) -->
+        <div class="bg-[#062c22]/95 border border-emerald-700/75 rounded-2xl p-5 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h4 class="text-sm font-bold text-amber-300">🎨 Event Color Palette (<span id="admin-palette-count">0</span> colors)</h4>
+              <p class="text-xs text-emerald-200/75">View active colors or add more swatches to the pool.</p>
+            </div>
+          </div>
+
+          <div id="admin-palette-chips" class="flex flex-wrap gap-2">
+            <!-- Populated dynamically -->
+          </div>
+
+          <form id="admin-add-color-form" class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 pt-2 border-t border-emerald-800/70">
+            <div class="flex items-center gap-2 flex-1">
+              <input id="admin-new-color-hex" type="color" value="#10b981"
+                class="w-11 h-10 rounded-lg bg-emerald-950 border border-emerald-600 cursor-pointer shrink-0 p-0.5" />
+              <input id="admin-new-color-name" type="text" placeholder="New color name (e.g., Mint Frost)"
+                class="flex-1 px-3.5 py-2.5 rounded-xl bg-emerald-950 border border-emerald-700 text-white placeholder-emerald-500 text-xs sm:text-sm focus:outline-none focus:border-amber-400" />
+            </div>
+            <button type="submit"
+              class="px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-xs sm:text-sm transition cursor-pointer shrink-0">
+              + Add Color to Pool
+            </button>
+          </form>
+        </div>
+
+        <!-- Add Late Joiner -->
+        <div class="bg-[#062c22]/95 border border-emerald-800/80 rounded-2xl p-5 space-y-3">
+          <div>
+            <h4 class="text-sm font-bold text-white">Need to add a late joiner?</h4>
+            <p class="text-xs text-emerald-200/75">
+              In Unique Color mode, make sure your palette has enough colors for everyone (or include a new color below).
+            </p>
+          </div>
+          <form id="add-participant-form" class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+            <input id="new-participant-name" type="text" required placeholder="New participant name"
+              class="flex-1 px-3.5 py-2.5 rounded-xl bg-emerald-950 border border-emerald-700 text-white text-xs sm:text-sm focus:outline-none focus:border-amber-400" />
+            <div class="flex items-center gap-2">
+              <input id="late-joiner-color-hex" type="color" value="#f43f5e"
+                class="w-10 h-10 rounded-lg bg-emerald-950 border border-emerald-600 cursor-pointer shrink-0 p-0.5" title="Optional new color" />
+              <input id="late-joiner-color-name" type="text" placeholder="Optional new color name"
+                class="flex-1 sm:w-44 px-3.5 py-2.5 rounded-xl bg-emerald-950 border border-emerald-700 text-white text-xs sm:text-sm focus:outline-none focus:border-amber-400" />
+            </div>
+            <button type="submit"
+              class="px-4 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white font-semibold text-xs sm:text-sm transition cursor-pointer shrink-0">
+              + Add
+            </button>
+          </form>
+        </div>
+
+        <!-- Reset Device Lock (For Organizer Testing) -->
+        <div class="bg-[#062c22]/95 border border-amber-500/30 rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h4 class="text-sm font-bold text-amber-300">Reset Device Lock (This Phone/Browser Only)</h4>
+            <p class="text-xs text-emerald-200/75">
+              Clears the local draw lock on this browser if you tested a draw and want to unlock this screen.
+            </p>
+          </div>
+          <button id="reset-device-lock-btn" type="button"
+            class="self-start sm:self-auto px-4 py-2.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/50 text-amber-200 text-xs font-bold transition cursor-pointer shrink-0">
+            🔓 Reset Device Lock
+          </button>
+        </div>
+
+        <!-- Reset Entire Event Danger Zone -->
+        <div class="bg-red-950/40 border border-red-800/60 rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h4 class="text-sm font-bold text-red-300">Reset Entire Color Bunotan</h4>
+            <p class="text-xs text-red-200/75">
+              Deletes all current color draws and participants from this color event so you can start fresh.
+            </p>
+          </div>
+          <button id="reset-event-btn" type="button"
+            class="self-start sm:self-auto px-4 py-2.5 rounded-xl bg-red-900/80 hover:bg-red-800 border border-red-600/60 text-red-100 text-xs font-bold transition cursor-pointer shrink-0">
+            🗑️ Reset Event
+          </button>
+        </div>
+
+      </div>
+    </section>
+
+  </div>
+
+  <!-- Subtle Footer with Cloud Status Pill & Discreet Organizer Link -->
+  <footer class="relative z-10 w-full max-w-3xl mx-auto px-4 py-6 border-t border-emerald-900/60 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-emerald-300/70">
+    <div id="cloud-status-pill" class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-950/90 border border-emerald-800 text-emerald-300 font-medium">
+      <span id="cloud-status-dot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+      <span id="cloud-status-text">Connecting to Cloud...</span>
+    </div>
+
+    <button id="footer-admin-link" type="button"
+      class="text-emerald-400/60 hover:text-amber-300 transition underline-offset-4 hover:underline cursor-pointer">
+      Organizer Admin
+    </button>
+  </footer>
+
+  <!-- Identity Confirmation Modal -->
+  <div id="confirm-identity-modal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-[#062c22] border border-amber-400/50 rounded-3xl max-w-md w-full p-6 shadow-2xl text-center">
+      <div class="w-12 h-12 rounded-2xl bg-amber-500/15 border border-amber-400/35 flex items-center justify-center text-2xl mx-auto mb-3">
+        🎨
+      </div>
+      <h3 class="font-festive text-xl font-bold text-white mb-2">Confirm Your Identity</h3>
+      <p class="text-xs sm:text-sm text-emerald-100/90 mb-5 leading-relaxed">
+        Are you sure you are <strong id="confirm-person-name" class="text-amber-300 text-base">Name</strong>?
+        <br />
+        <span class="text-xs text-emerald-300/80 mt-1.5 inline-block">
+          Once opened, your assigned color is permanently locked to your name and this device.
+        </span>
+      </p>
+      <div class="flex items-center justify-center gap-3">
+        <button id="cancel-identity-btn" type="button"
+          class="flex-1 py-2.5 px-4 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-950 text-emerald-200 border border-emerald-700 hover:bg-emerald-900 cursor-pointer">
+          Wait, Go Back
+        </button>
+        <button id="proceed-draw-btn" type="button"
+          class="flex-1 py-2.5 px-4 rounded-xl text-xs sm:text-sm font-bold bg-gradient-to-r from-amber-300 to-amber-500 hover:from-amber-200 hover:to-amber-400 text-slate-950 cursor-pointer shadow-lg">
+          Yes, Reveal My Color!
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Single-Participant Redraw Confirmation Modal -->
+  <div id="redraw-person-modal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-[#062c22] border border-amber-400/50 rounded-3xl max-w-md w-full p-6 shadow-2xl">
+      <h3 class="font-festive text-xl font-bold text-white mb-2">🔄 Allow Single Color Redraw?</h3>
+      <p class="text-xs sm:text-sm text-emerald-100/90 mb-5 leading-relaxed">
+        Reset <strong id="redraw-target-person" class="text-amber-300">Participant</strong>'s color draw? Their color returns to the pool and their device unlocks automatically on refresh—while leaving everyone else's colors untouched.
+      </p>
+      <div class="flex items-center justify-end gap-3">
+        <button id="cancel-redraw-btn" type="button"
+          class="px-4 py-2.5 rounded-xl text-xs font-semibold bg-emerald-950 text-emerald-200 border border-emerald-700 hover:bg-emerald-900 cursor-pointer">
+          Cancel
+        </button>
+        <button id="confirm-redraw-btn" type="button"
+          class="px-4 py-2.5 rounded-xl text-xs font-bold bg-amber-400 hover:bg-amber-300 text-slate-950 cursor-pointer">
+          Yes, Allow Redraw
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Reset Entire Event Confirmation Modal -->
+  <div id="reset-modal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-[#062c22] border border-red-500/50 rounded-3xl max-w-md w-full p-6 shadow-2xl">
+      <h3 class="font-festive text-xl font-bold text-white mb-2">⚠️ Reset Color Bunotan?</h3>
+      <p class="text-xs sm:text-sm text-emerald-100/85 mb-5 leading-relaxed">
+        This will permanently delete the current participant list and all color draws from the cloud. Are you sure?
+      </p>
+      <div class="flex items-center justify-end gap-3">
+        <button id="cancel-reset-btn" type="button"
+          class="px-4 py-2.5 rounded-xl text-xs font-semibold bg-emerald-950 text-emerald-200 border border-emerald-700 hover:bg-emerald-900 cursor-pointer">
+          Cancel
+        </button>
+        <button id="confirm-reset-btn" type="button"
+          class="px-4 py-2.5 rounded-xl text-xs font-bold bg-red-600 hover:bg-red-500 text-white cursor-pointer">
+          Yes, Reset Everything
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Firebase v11 Modular SDKs & Application Logic -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+    import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
+    import {
+      getFirestore,
+      doc,
+      setDoc,
+      onSnapshot,
+      runTransaction,
+      deleteDoc
+    } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+
+    // -------------------------------------------------------------
+    // 1. EXACT FIREBASE CONFIGURATION
+    // -------------------------------------------------------------
+    const firebaseConfig = {
+      apiKey: "AIzaSyAmRAlo3sTPsgTc3oRurcCOY_HCt9UgZe0",
+      authDomain: "christmas-bunotan.firebaseapp.com",
+      projectId: "christmas-bunotan",
+      storageBucket: "christmas-bunotan.firebasestorage.app",
+      messagingSenderId: "823706338651",
+      appId: "1:823706338651:web:c1a544093cb13c08a0067e"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    // Separate Firestore document ID so it never conflicts with the name bunotan
+    const EVENT_COLLECTION = "bunotan_events";
+    const EVENT_DOC_ID = "mystery_color_bunotan_active";
+    const eventDocRef = doc(db, EVENT_COLLECTION, EVENT_DOC_ID);
+
+    // -------------------------------------------------------------
+    // 2. PRESET FESTIVE & STYLISH COLOR PALETTE
+    // -------------------------------------------------------------
+    const DEFAULT_COLOR_PRESETS = [
+      { name: "Crimson Red", hex: "#dc2626" },
+      { name: "Emerald Green", hex: "#059669" },
+      { name: "Champagne Gold", hex: "#f59e0b" },
+      { name: "Royal Blue", hex: "#2563eb" },
+      { name: "Midnight Black", hex: "#1e293b" },
+      { name: "Pearl White", hex: "#f8fafc" },
+      { name: "Rose Pink", hex: "#ec4899" },
+      { name: "Plum Purple", hex: "#7c3aed" },
+      { name: "Burnt Orange", hex: "#ea580c" },
+      { name: "Teal", hex: "#0d9488" },
+      { name: "Silver", hex: "#94a3b8" },
+      { name: "Burgundy", hex: "#881337" },
+      { name: "Sage Green", hex: "#4d7c0f" },
+      { name: "Mustard Yellow", hex: "#ca8a04" }
+    ];
+
+    let setupColorPool = DEFAULT_COLOR_PRESETS.map(c => ({ ...c }));
+    let currentEventData = null;
+    let isAdminAuthenticated = false;
+    let showAdminSpoilers = false;
+    let isInAdminScreen = false;
+    let pendingDrawerName = null;
+    let pendingRedrawPersonName = null;
+
+    // -------------------------------------------------------------
+    // 3. DEVICE LOCK HELPERS (ISOLATED BY EVENT ID)
+    // -------------------------------------------------------------
+    function getDeviceLockKey(eventId) {
+      return `color_bunotan_locked_draw_${eventId || EVENT_DOC_ID}`;
+    }
+
+    function getDeviceLockedDraw(eventId) {
+      try {
+        const raw = localStorage.getItem(getDeviceLockKey(eventId));
+        return raw ? JSON.parse(raw) : null;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function saveDeviceLockedDraw(eventId, payload) {
+      try {
+        localStorage.setItem(getDeviceLockKey(eventId), JSON.stringify(payload));
+      } catch (e) {
+        console.warn("Unable to write device lock to localStorage:", e);
+      }
+    }
+
+    function clearDeviceLockedDraw(eventId) {
+      try {
+        localStorage.removeItem(getDeviceLockKey(eventId));
+      } catch (e) {}
+    }
+
+    const views = {
+      loading: document.getElementById("view-loading"),
+      waiting: document.getElementById("view-waiting"),
+      participant: document.getElementById("view-participant"),
+      admin: document.getElementById("view-admin")
+    };
+
+    // -------------------------------------------------------------
+    // 4. UI & COLOR CONTRAST UTILITIES
+    // -------------------------------------------------------------
+    function isLightHexColor(hex) {
+      const clean = (hex || "#dc2626").replace("#", "");
+      if (clean.length !== 6) return false;
+      const r = parseInt(clean.substring(0, 2), 16);
+      const g = parseInt(clean.substring(2, 4), 16);
+      const b = parseInt(clean.substring(4, 6), 16);
+      const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+      return luminance > 0.72;
+    }
+
+    function hexToRgba(hex, alpha = 0.45) {
+      const clean = (hex || "#dc2626").replace("#", "");
+      if (clean.length !== 6) return `rgba(245, 158, 11, ${alpha})`;
+      const r = parseInt(clean.substring(0, 2), 16);
+      const g = parseInt(clean.substring(2, 4), 16);
+      const b = parseInt(clean.substring(4, 6), 16);
+      return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+    }
+
+    function setCloudStatus(state, text) {
+      const pill = document.getElementById("cloud-status-pill");
+      const dot = document.getElementById("cloud-status-dot");
+      const label = document.getElementById("cloud-status-text");
+
+      label.textContent = text;
+      if (state === "connected") {
+        pill.className = "inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-950/95 border border-emerald-500/50 text-emerald-300 font-medium";
+        dot.className = "w-2 h-2 rounded-full bg-emerald-400";
+      } else if (state === "error") {
+        pill.className = "inline-flex items-center gap-2 px-3 py-1 rounded-full bg-red-950/95 border border-red-500/60 text-red-200 font-medium";
+        dot.className = "w-2 h-2 rounded-full bg-red-400";
+      } else {
+        pill.className = "inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-950/90 border border-emerald-800 text-emerald-300 font-medium";
+        dot.className = "w-2 h-2 rounded-full bg-amber-400 animate-pulse";
+      }
+    }
+
+    function showToast(message, type = "info") {
+      const toast = document.getElementById("toast");
+      const icon = document.getElementById("toast-icon");
+      const msg = document.getElementById("toast-msg");
+
+      toast.className = "fixed top-4 left-1/2 -translate-x-1/2 z-50 max-w-md w-[92%] px-4 py-3 rounded-xl shadow-2xl border text-sm font-medium transition-all duration-300 flex items-center gap-2.5";
+
+      if (type === "error") {
+        toast.classList.add("bg-red-950/95", "border-red-500/70", "text-red-100");
+        icon.textContent = "⚠️";
+      } else if (type === "success") {
+        toast.classList.add("bg-emerald-950/95", "border-amber-400/70", "text-amber-100");
+        icon.textContent = "🎨";
+      } else {
+        toast.classList.add("bg-slate-900/95", "border-emerald-600/70", "text-white");
+        icon.textContent = "✨";
+      }
+
+      msg.textContent = message;
+      toast.classList.remove("hidden");
+
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        toast.classList.add("hidden");
+      }, 4500);
+    }
+
+    function copyTextFallback(text) {
+      const textarea = document.createElement("textarea");
+      textarea.value = text;
+      textarea.style.position = "fixed";
+      textarea.style.opacity = "0";
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand("copy");
+        showToast("Invite message copied to clipboard!", "success");
+      } catch (err) {
+        showToast("Could not copy automatically. Please copy the page link manually.", "error");
+      }
+      document.body.removeChild(textarea);
+    }
+
+    function escapeHtml(str) {
+      const div = document.createElement("div");
+      div.textContent = str;
+      return div.innerHTML;
+    }
+
+    function initSnow() {
+      const container = document.getElementById("snow-container");
+      const glyphs = ["❄", "❅", "✦", "•"];
+      for (let i = 0; i < 24; i++) {
+        const flake = document.createElement("div");
+        flake.className = "snowflake";
+        flake.textContent = glyphs[i % glyphs.length];
+        flake.style.left = `${Math.random() * 100}vw`;
+        flake.style.fontSize = `${10 + Math.random() * 12}px`;
+        flake.style.animationDuration = `${9 + Math.random() * 14}s`;
+        flake.style.animationDelay = `${-Math.random() * 15}s`;
+        container.appendChild(flake);
+      }
+    }
+
+    function launchConfetti(accentHex) {
+      const canvas = document.getElementById("confetti-canvas");
+      const ctx = canvas.getContext("2d");
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+
+      const colors = [accentHex || "#fbbf24", "#fbbf24", "#ef4444", "#10b981", "#ffffff"];
+      const particles = Array.from({ length: 110 }, () => ({
+        x: canvas.width / 2,
+        y: canvas.height * 0.42,
+        vx: (Math.random() - 0.5) * 14,
+        vy: (Math.random() - 0.85) * 14,
+        size: 5 + Math.random() * 6,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        rotation: Math.random() * 360,
+        vRot: (Math.random() - 0.5) * 12
+      }));
+
+      let frames = 0;
+      function animateConfetti() {
+        frames++;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        particles.forEach(p => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.35;
+          p.rotation += p.vRot;
+
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate((p.rotation * Math.PI) / 180);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+          ctx.restore();
+        });
+
+        if (frames < 110) {
+          requestAnimationFrame(animateConfetti);
+        } else {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+      }
+      requestAnimationFrame(animateConfetti);
+    }
+
+    // -------------------------------------------------------------
+    // 5. VIEW CONTROLLER & RENDERING
+    // -------------------------------------------------------------
+    function showView(target) {
+      Object.values(views).forEach(el => el.classList.add("hidden"));
+      views[target].classList.remove("hidden");
+
+      const backBtn = document.getElementById("back-to-draw-btn");
+      if (target === "admin") {
+        isInAdminScreen = true;
+        backBtn.classList.remove("hidden");
+      } else {
+        isInAdminScreen = false;
+        backBtn.classList.add("hidden");
+      }
+    }
+
+    function renderSetupColorPool() {
+      const container = document.getElementById("setup-colors-pool");
+      const countEl = document.getElementById("setup-color-count");
+      countEl.textContent = setupColorPool.length;
+      container.innerHTML = "";
+
+      if (setupColorPool.length === 0) {
+        container.innerHTML = '<span class="text-xs text-red-300">Add at least 1 color to launch.</span>';
+        return;
+      }
+
+      setupColorPool.forEach((c, idx) => {
+        const chip = document.createElement("span");
+        chip.className = "inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-emerald-900/90 border border-emerald-700 text-xs text-white font-medium";
+        chip.innerHTML = `
+          <span class="w-3.5 h-3.5 rounded-full border border-white/60 shrink-0" style="background-color: ${escapeHtml(c.hex)}"></span>
+          <span>${escapeHtml(c.name)}</span>
+          <button type="button" data-remove-setup-color="${idx}" class="remove-setup-color-btn text-red-300 hover:text-red-200 font-bold cursor-pointer pl-0.5" title="Remove color">×</button>
+        `;
+        container.appendChild(chip);
+      });
+    }
+
+    function renderLockedRevealCard(lockPayload) {
+      const giftBox = document.getElementById("gift-box");
+      giftBox.classList.remove("shaking");
+      giftBox.classList.add("opened");
+
+      const colorName = lockPayload.colorName || "Mystery Color";
+      const colorHex = (lockPayload.colorHex || "#dc2626").toUpperCase();
+      const lightBg = isLightHexColor(colorHex);
+
+      document.getElementById("reveal-drawer-name").textContent = lockPayload.drawer;
+      document.getElementById("reveal-color-name").textContent = colorName.toUpperCase();
+      document.getElementById("reveal-color-hex").textContent = colorHex;
+      document.getElementById("reveal-guide-color-name").textContent = colorName;
+
+      const swatchBox = document.getElementById("reveal-swatch-box");
+      const swatchCircle = document.getElementById("reveal-swatch-circle");
+      const titleEl = document.getElementById("reveal-color-name");
+      const hexBadge = document.getElementById("reveal-color-hex");
+
+      swatchBox.style.backgroundColor = colorHex;
+      swatchBox.style.boxShadow = `0 14px 36px ${hexToRgba(colorHex, 0.5)}`;
+      swatchCircle.style.backgroundColor = colorHex;
+
+      if (lightBg) {
+        titleEl.className = "font-festive text-2xl sm:text-3xl font-extrabold tracking-wide text-slate-900";
+        hexBadge.className = "mt-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-mono font-bold bg-slate-900/15 text-slate-900";
+        swatchCircle.style.borderColor = "rgba(15, 23, 42, 0.35)";
+      } else {
+        titleEl.className = "font-festive text-2xl sm:text-3xl font-extrabold tracking-wide text-white drop-shadow";
+        hexBadge.className = "mt-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-mono font-bold bg-black/30 text-white backdrop-blur-sm";
+        swatchCircle.style.borderColor = "rgba(255, 255, 255, 0.9)";
+      }
+
+      const rulesBox = document.getElementById("reveal-rules-box");
+      if (lockPayload.notes && lockPayload.notes.trim()) {
+        document.getElementById("reveal-rules-text").textContent = lockPayload.notes.trim();
+        rulesBox.classList.remove("hidden");
+      } else {
+        rulesBox.classList.add("hidden");
+      }
+
+      const formattedTime = lockPayload.timestamp
+        ? new Date(lockPayload.timestamp).toLocaleString([], {
+            month: "short",
+            day: "numeric",
+            hour: "2-digit",
+            minute: "2-digit"
+          })
+        : "Locked";
+
+      document.getElementById("reveal-timestamp").textContent = `Locked in vault • ${formattedTime}`;
+      document.getElementById("box-status-caption").textContent = "Mystery Color Box Opened & Locked!";
+
+      document.getElementById("draw-form-container").classList.add("hidden");
+      document.getElementById("reveal-result-container").classList.remove("hidden");
+    }
+
+    function renderUnlockedDrawForm(participants) {
+      const giftBox = document.getElementById("gift-box");
+      giftBox.classList.remove("opened", "shaking");
+      document.getElementById("box-status-caption").textContent = "Sealed Mystery Color Box • One Draw Only";
+
+      document.getElementById("reveal-result-container").classList.add("hidden");
+      document.getElementById("draw-form-container").classList.remove("hidden");
+
+      const selectEl = document.getElementById("participant-select");
+      const previousVal = selectEl.value;
+      const undrawnParticipants = participants.filter(p => !p.drawn);
+
+      selectEl.innerHTML = "";
+      if (undrawnParticipants.length === 0) {
+        const opt = document.createElement("option");
+        opt.value = "";
+        opt.textContent = "All mystery color boxes have been opened!";
+        selectEl.appendChild(opt);
+        selectEl.disabled = true;
+        document.getElementById("unlock-box-btn").disabled = true;
+      } else {
+        selectEl.disabled = false;
+        document.getElementById("unlock-box-btn").disabled = false;
+
+        const defaultOpt = document.createElement("option");
+        defaultOpt.value = "";
+        defaultOpt.textContent = "-- Choose your name --";
+        selectEl.appendChild(defaultOpt);
+
+        undrawnParticipants.forEach(p => {
+          const opt = document.createElement("option");
+          opt.value = p.name;
+          opt.textContent = p.name;
+          selectEl.appendChild(opt);
+        });
+
+        if (previousVal && undrawnParticipants.some(p => p.name === previousVal)) {
+          selectEl.value = previousVal;
+        }
+      }
+    }
+
+    function renderAdminDashboard(data) {
+      const participants = data.participants || [];
+      const colors = Array.isArray(data.colors) ? data.colors : [];
+      const allowDuplicates = Boolean(data.allowDuplicateColors);
+      const drawnCount = participants.filter(p => Boolean(p.drawn)).length;
+      const pct = participants.length > 0 ? Math.round((drawnCount / participants.length) * 100) : 0;
+
+      document.getElementById("admin-mode-badge").textContent = allowDuplicates
+        ? "Duplicate Colors Allowed"
+        : "Unique Color per Person";
+
+      document.getElementById("admin-stats-summary").textContent =
+        `${drawnCount} of ${participants.length} participants have revealed their color (${pct}%).`;
+      document.getElementById("admin-progress-bar").style.width = `${pct}%`;
+
+      const tbody = document.getElementById("admin-table-body");
+      tbody.innerHTML = "";
+
+      participants.forEach(p => {
+        const tr = document.createElement("tr");
+        tr.className = "hover:bg-emerald-900/35 transition";
+
+        const isDrawn = Boolean(p.drawn);
+        let colorCellHtml = '<span class="text-emerald-500/75 text-xs">Not drawn yet</span>';
+
+        if (isDrawn) {
+          if (showAdminSpoilers) {
+            const cName = escapeHtml(p.colorName || "Unknown");
+            const cHex = escapeHtml(p.colorHex || "#f59e0b");
+            colorCellHtml = `
+              <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-950 border border-emerald-600/80 text-xs font-bold text-white">
+                <span class="w-3.5 h-3.5 rounded-full border border-white/70 shrink-0" style="background-color: ${cHex}"></span>
+                <span>${cName}</span>
+                <span class="font-mono text-[10px] text-emerald-300">${cHex.toUpperCase()}</span>
+              </span>
+            `;
+          } else {
+            colorCellHtml = `<span class="px-2.5 py-1 rounded-lg bg-emerald-950 border border-emerald-700/70 text-[11px] text-emerald-300">🔒 Hidden (Click Reveal)</span>`;
+          }
+        }
+
+        const actionCellHtml = isDrawn
+          ? `<button type="button" data-redraw-name="${escapeHtml(p.name)}" class="redraw-row-btn px-3 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/45 text-amber-200 text-xs font-semibold transition cursor-pointer">🔄 Redraw</button>`
+          : `<span class="text-xs text-emerald-500/60">—</span>`;
+
+        tr.innerHTML = `
+          <td class="py-3.5 px-5 font-semibold text-white">${escapeHtml(p.name)}</td>
+          <td class="py-3.5 px-5">
+            ${isDrawn
+              ? '<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">✓ Opened</span>'
+              : '<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30">⏳ Pending</span>'
+            }
+          </td>
+          <td class="py-3.5 px-5">${colorCellHtml}</td>
+          <td class="py-3.5 px-5 text-right">${actionCellHtml}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      // Render Live Event Palette Chips
+      document.getElementById("admin-palette-count").textContent = colors.length;
+      const paletteContainer = document.getElementById("admin-palette-chips");
+      paletteContainer.innerHTML = "";
+
+      const claimedNames = new Set(
+        participants.filter(p => p.drawn && p.colorName).map(p => p.colorName.toLowerCase())
+      );
+
+      colors.forEach(c => {
+        const isClaimed = !allowDuplicates && claimedNames.has((c.name || "").toLowerCase());
+        const badge = document.createElement("span");
+        badge.className = `inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border text-xs font-medium ${
+          isClaimed
+            ? "bg-emerald-950/50 border-emerald-800/70 text-emerald-400/60"
+            : "bg-emerald-950 border-emerald-700 text-white"
+        }`;
+        badge.innerHTML = `
+          <span class="w-3.5 h-3.5 rounded-full border border-white/70 shrink-0" style="background-color: ${escapeHtml(c.hex)}"></span>
+          <span>${escapeHtml(c.name)}</span>
+          ${isClaimed ? '<span class="text-[10px] uppercase tracking-wider text-amber-300/80">(Claimed)</span>' : ""}
+        `;
+        paletteContainer.appendChild(badge);
+      });
+    }
+
+    function syncUIWithFirestore(data) {
+      currentEventData = data;
+
+      if (!data) {
+        document.getElementById("header-event-title").textContent = "Mystery Color Bunotan";
+        if (isInAdminScreen) {
+          document.getElementById("admin-init-box").classList.remove("hidden");
+          document.getElementById("admin-login-box").classList.add("hidden");
+          document.getElementById("admin-dashboard-box").classList.add("hidden");
+          renderSetupColorPool();
+          showView("admin");
+        } else {
+          showView("waiting");
+        }
+        return;
+      }
+
+      const eventId = data.eventId || EVENT_DOC_ID;
+      const participants = data.participants || [];
+      const drawnCount = participants.filter(p => Boolean(p.drawn)).length;
+
+      document.getElementById("header-event-title").textContent = data.title || "Mystery Color Bunotan";
+      document.getElementById("event-display-title").textContent = data.title || "Mystery Color Bunotan";
+      document.getElementById("event-display-notes").textContent =
+        data.notes || "Select your name below to reveal your mystery color theme!";
+      document.getElementById("progress-pill").textContent = `${drawnCount} / ${participants.length} Opened`;
+
+      // Check localStorage device lock and auto-unlock if Admin triggered a redraw for this user
+      let lockedDraw = getDeviceLockedDraw(eventId);
+      if (lockedDraw && lockedDraw.drawer) {
+        const personRecord = participants.find(p => p.name === lockedDraw.drawer);
+        const savedResetCount = Number(lockedDraw.resetCount || 0);
+        const currentResetCount = Number(personRecord?.resetCount || 0);
+
+        if (!personRecord || !personRecord.drawn || currentResetCount > savedResetCount) {
+          clearDeviceLockedDraw(eventId);
+          lockedDraw = null;
+        }
+      }
+
+      if (lockedDraw && lockedDraw.drawer && lockedDraw.colorName) {
+        renderLockedRevealCard(lockedDraw);
+      } else {
+        renderUnlockedDrawForm(participants);
+      }
+
+      if (isInAdminScreen) {
+        document.getElementById("admin-init-box").classList.add("hidden");
+        if (isAdminAuthenticated) {
+          document.getElementById("admin-login-box").classList.add("hidden");
+          document.getElementById("admin-dashboard-box").classList.remove("hidden");
+          renderAdminDashboard(data);
+        } else {
+          document.getElementById("admin-login-box").classList.remove("hidden");
+          document.getElementById("admin-dashboard-box").classList.add("hidden");
+        }
+        showView("admin");
+      } else {
+        showView("participant");
+      }
+    }
+
+    // -------------------------------------------------------------
+    // 6. ATOMIC COLOR SELECTION ALGORITHM (FIRESTORE TRANSACTION)
+    // -------------------------------------------------------------
+    function selectColorSafely(participants, colors, allowDuplicates) {
+      if (!Array.isArray(colors) || colors.length === 0) {
+        throw new Error("No colors configured in the palette. Please ask the organizer.");
+      }
+
+      if (allowDuplicates) {
+        const randomIdx = Math.floor(Math.random() * colors.length);
+        return colors[randomIdx];
+      }
+
+      // Unique Color per Person mode: filter out colors already claimed by drawn participants
+      const claimedColorsLower = new Set(
+        participants
+          .filter(p => p.drawn && p.colorName)
+          .map(p => p.colorName.trim().toLowerCase())
+      );
+
+      const availableColors = colors.filter(
+        c => !claimedColorsLower.has((c.name || "").trim().toLowerCase())
+      );
+
+      if (availableColors.length === 0) {
+        throw new Error("No unique colors remaining! Ask the organizer to add another color to the palette.");
+      }
+
+      const randomIdx = Math.floor(Math.random() * availableColors.length);
+      return availableColors[randomIdx];
+    }
+
+    async function executeAtomicColorBoxDraw(selectedName) {
+      const unlockBtn = document.getElementById("unlock-box-btn");
+      const btnText = document.getElementById("unlock-btn-text");
+      const giftBox = document.getElementById("gift-box");
+
+      unlockBtn.disabled = true;
+      btnText.textContent = "Mixing Mystery Colors...";
+      giftBox.classList.remove("opened");
+      giftBox.classList.add("shaking");
+
+      try {
+        let lockedPayload = null;
+
+        await runTransaction(db, async (transaction) => {
+          const snap = await transaction.get(eventDocRef);
+          if (!snap.exists()) {
+            throw new Error("The Color Bunotan event was reset by the organizer.");
+          }
+
+          const data = snap.data();
+          const eventId = data.eventId || EVENT_DOC_ID;
+          const participants = [...(data.participants || [])];
+          const colors = Array.isArray(data.colors) ? data.colors : [];
+          const allowDuplicates = Boolean(data.allowDuplicateColors);
+          const idx = participants.findIndex(p => p.name === selectedName);
+
+          if (idx === -1) {
+            throw new Error("Participant name not found.");
+          }
+
+          const person = { ...participants[idx] };
+
+          if (person.drawn) {
+            throw new Error(`${person.name} has already opened their mystery color box!`);
+          }
+
+          const chosenColor = selectColorSafely(participants, colors, allowDuplicates);
+          const nowIso = new Date().toISOString();
+          const currentResetCount = Number(person.resetCount || 0);
+
+          person.drawn = true;
+          person.colorName = chosenColor.name;
+          person.colorHex = chosenColor.hex;
+          person.drawnAt = nowIso;
+          person.resetCount = currentResetCount;
+          participants[idx] = person;
+
+          transaction.update(eventDocRef, { participants });
+
+          lockedPayload = {
+            eventId,
+            drawer: person.name,
+            colorName: chosenColor.name,
+            colorHex: chosenColor.hex,
+            eventTitle: data.title || "Mystery Color Bunotan",
+            notes: data.notes || "",
+            timestamp: nowIso,
+            resetCount: currentResetCount
+          };
+        });
+
+        saveDeviceLockedDraw(lockedPayload.eventId, lockedPayload);
+
+        await new Promise(resolve => setTimeout(resolve, 1000));
+
+        launchConfetti(lockedPayload.colorHex);
+        renderLockedRevealCard(lockedPayload);
+        showToast(`You drew ${lockedPayload.colorName}! Saved permanently.`, "success");
+
+      } catch (err) {
+        giftBox.classList.remove("shaking");
+        unlockBtn.disabled = false;
+        btnText.textContent = "Reveal My Mystery Color";
+        showToast(err.message || "Unable to open box. Please try again.", "error");
+      }
+    }
+
+    // -------------------------------------------------------------
+    // 7. EVENT LISTENERS (PARTICIPANT, SETUP, ORGANIZER ADMIN)
+    // -------------------------------------------------------------
+    document.getElementById("unlock-box-btn").addEventListener("click", () => {
+      const selectedName = document.getElementById("participant-select").value;
+      if (!selectedName) {
+        showToast("Please choose your name from the dropdown first.", "error");
+        return;
+      }
+
+      const eventId = currentEventData?.eventId || EVENT_DOC_ID;
+      if (getDeviceLockedDraw(eventId)) {
+        showToast("This device has already completed its color draw.", "error");
+        return;
+      }
+
+      pendingDrawerName = selectedName;
+      document.getElementById("confirm-person-name").textContent = selectedName;
+      document.getElementById("confirm-identity-modal").classList.remove("hidden");
+    });
+
+    document.getElementById("cancel-identity-btn").addEventListener("click", () => {
+      pendingDrawerName = null;
+      document.getElementById("confirm-identity-modal").classList.add("hidden");
+    });
+
+    document.getElementById("proceed-draw-btn").addEventListener("click", () => {
+      document.getElementById("confirm-identity-modal").classList.add("hidden");
+      if (pendingDrawerName) {
+        const nameToDraw = pendingDrawerName;
+        pendingDrawerName = null;
+        executeAtomicColorBoxDraw(nameToDraw);
+      }
+    });
+
+    function openAdminScreen() {
+      isInAdminScreen = true;
+      syncUIWithFirestore(currentEventData);
+    }
+
+    document.getElementById("footer-admin-link").addEventListener("click", openAdminScreen);
+    document.getElementById("waiting-organizer-btn").addEventListener("click", openAdminScreen);
+
+    document.getElementById("back-to-draw-btn").addEventListener("click", () => {
+      isInAdminScreen = false;
+      syncUIWithFirestore(currentEventData);
+    });
+
+    // Live participant counter in Setup textarea
+    document.getElementById("setup-participants").addEventListener("input", (e) => {
+      const count = e.target.value
+        .split("\n")
+        .map(n => n.trim())
+        .filter(Boolean).length;
+      document.getElementById("setup-count-badge").textContent = `${count} name${count === 1 ? "" : "s"}`;
+    });
+
+    // Setup Color Pool Management
+    document.getElementById("setup-colors-pool").addEventListener("click", (e) => {
+      const btn = e.target.closest(".remove-setup-color-btn");
+      if (!btn) return;
+      const idx = Number(btn.getAttribute("data-remove-setup-color"));
+      if (!Number.isNaN(idx)) {
+        setupColorPool.splice(idx, 1);
+        renderSetupColorPool();
+      }
+    });
+
+    document.getElementById("add-custom-color-btn").addEventListener("click", () => {
+      const nameInput = document.getElementById("custom-color-name");
+      const hexInput = document.getElementById("custom-color-hex");
+      const name = nameInput.value.trim();
+      const hex = hexInput.value.trim() || "#e11d48";
+
+      if (!name) {
+        showToast("Please type a name for your custom color.", "error");
+        return;
+      }
+      if (setupColorPool.some(c => c.name.toLowerCase() === name.toLowerCase())) {
+        showToast("That color name is already in the pool.", "error");
+        return;
+      }
+
+      setupColorPool.push({ name, hex });
+      nameInput.value = "";
+      renderSetupColorPool();
+      showToast(`Added ${name} (${hex.toUpperCase()}) to palette!`, "success");
+    });
+
+    document.getElementById("restore-default-colors-btn").addEventListener("click", () => {
+      setupColorPool = DEFAULT_COLOR_PRESETS.map(c => ({ ...c }));
+      renderSetupColorPool();
+      showToast("Restored 14 default festive colors.", "info");
+    });
+
+    // First-Time Organizer Setup Form Submit (Zero nested arrays)
+    document.getElementById("setup-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const title = document.getElementById("setup-title").value.trim();
+      const password = document.getElementById("setup-password").value.trim();
+      const notes = document.getElementById("setup-notes").value.trim();
+      const modeRadio = document.querySelector('input[name="color-mode"]:checked');
+      const allowDuplicateColors = modeRadio ? modeRadio.value === "allow_duplicates" : false;
+
+      const rawLines = document.getElementById("setup-participants").value
+        .split("\n")
+        .map(n => n.trim())
+        .filter(Boolean);
+
+      const uniqueNames = [];
+      const seenLower = new Set();
+      for (const name of rawLines) {
+        const lower = name.toLowerCase();
+        if (!seenLower.has(lower)) {
+          seenLower.add(lower);
+          uniqueNames.push(name);
+        }
+      }
+
+      if (uniqueNames.length < 2) {
+        showToast("Please enter at least 2 unique participant names.", "error");
+        return;
+      }
+
+      if (setupColorPool.length === 0) {
+        showToast("Please include at least 1 color in the palette.", "error");
+        return;
+      }
+
+      if (!allowDuplicateColors && setupColorPool.length < uniqueNames.length) {
+        showToast(
+          `Unique Color mode requires at least ${uniqueNames.length} colors for ${uniqueNames.length} participants (currently ${setupColorPool.length}). Add more colors or switch to Allow Duplicate Colors.`,
+          "error"
+        );
+        return;
+      }
+
+      const submitBtn = document.getElementById("setup-submit-btn");
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Launching Color Bunotan...";
+
+      try {
+        const newEventId = `color_evt_${Date.now()}`;
+        const participants = uniqueNames.map(name => ({
+          name,
+          drawn: false,
+          colorName: null,
+          colorHex: null,
+          drawnAt: null,
+          resetCount: 0
+        }));
+
+        const cleanColors = setupColorPool.map(c => ({
+          name: String(c.name),
+          hex: String(c.hex)
+        }));
+
+        await setDoc(eventDocRef, {
+          eventId: newEventId,
+          title,
+          adminPassword: password,
+          notes,
+          allowDuplicateColors,
+          colors: cleanColors,
+          participants,
+          createdAt: new Date().toISOString()
+        });
+
+        isAdminAuthenticated = true;
+        showToast("Mystery Color Bunotan is live!", "success");
+      } catch (err) {
+        showToast("Cloud save error: " + err.message, "error");
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = "🎨 Launch Color Bunotan Event";
+      }
+    });
+
+    // Organizer Password Login Submit
+    document.getElementById("admin-login-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (!currentEventData) return;
+
+      const entered = document.getElementById("admin-password-input").value.trim();
+      if (entered === currentEventData.adminPassword) {
+        isAdminAuthenticated = true;
+        document.getElementById("admin-password-input").value = "";
+        syncUIWithFirestore(currentEventData);
+        showToast("Organizer color vault unlocked!", "success");
+      } else {
+        showToast("Incorrect Admin Password.", "error");
+      }
+    });
+
+    // Reveal / Hide Colors Toggle in Master Table
+    document.getElementById("toggle-spoilers-btn").addEventListener("click", () => {
+      showAdminSpoilers = !showAdminSpoilers;
+      document.getElementById("spoiler-eye-icon").textContent = showAdminSpoilers ? "🙈" : "👁️";
+      document.getElementById("spoiler-btn-label").textContent = showAdminSpoilers
+        ? "Hide Colors"
+        : "Reveal All Colors";
+      if (currentEventData) {
+        renderAdminDashboard(currentEventData);
+      }
+    });
+
+    // Single-Participant Redraw Modal Flow
+    document.getElementById("admin-table-body").addEventListener("click", (e) => {
+      const btn = e.target.closest(".redraw-row-btn");
+      if (!btn) return;
+      const personName = btn.getAttribute("data-redraw-name");
+      if (!personName) return;
+
+      pendingRedrawPersonName = personName;
+      document.getElementById("redraw-target-person").textContent = personName;
+      document.getElementById("redraw-person-modal").classList.remove("hidden");
+    });
+
+    document.getElementById("cancel-redraw-btn").addEventListener("click", () => {
+      pendingRedrawPersonName = null;
+      document.getElementById("redraw-person-modal").classList.add("hidden");
+    });
+
+    document.getElementById("confirm-redraw-btn").addEventListener("click", async () => {
+      document.getElementById("redraw-person-modal").classList.add("hidden");
+      const targetName = pendingRedrawPersonName;
+      pendingRedrawPersonName = null;
+      if (!targetName) return;
+
+      try {
+        await runTransaction(db, async (transaction) => {
+          const snap = await transaction.get(eventDocRef);
+          if (!snap.exists()) throw new Error("Event not found.");
+
+          const data = snap.data();
+          const participants = [...(data.participants || [])];
+          const idx = participants.findIndex(p => p.name === targetName);
+          if (idx === -1) throw new Error("Participant not found.");
+
+          const existing = participants[idx];
+          participants[idx] = {
+            ...existing,
+            drawn: false,
+            colorName: null,
+            colorHex: null,
+            drawnAt: null,
+            resetCount: Number(existing.resetCount || 0) + 1
+          };
+
+          transaction.update(eventDocRef, { participants });
+        });
+
+        showToast(`${targetName}'s color draw was reset! Their color is back in the pool.`, "success");
+      } catch (err) {
+        showToast(err.message || "Could not reset color draw.", "error");
+      }
+    });
+
+    // Admin Add Color to Live Pool
+    document.getElementById("admin-add-color-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const nameInput = document.getElementById("admin-new-color-name");
+      const hexInput = document.getElementById("admin-new-color-hex");
+      const colorName = nameInput.value.trim();
+      const colorHex = hexInput.value.trim() || "#10b981";
+      if (!colorName) return;
+
+      try {
+        await runTransaction(db, async (transaction) => {
+          const snap = await transaction.get(eventDocRef);
+          if (!snap.exists()) throw new Error("Event not found.");
+
+          const data = snap.data();
+          const colors = [...(Array.isArray(data.colors) ? data.colors : [])];
+          if (colors.some(c => (c.name || "").toLowerCase() === colorName.toLowerCase())) {
+            throw new Error("That color name is already in the palette.");
+          }
+
+          colors.push({ name: colorName, hex: colorHex });
+          transaction.update(eventDocRef, { colors });
+        });
+
+        nameInput.value = "";
+        showToast(`Added ${colorName} to the live palette!`, "success");
+      } catch (err) {
+        showToast(err.message || "Could not add color.", "error");
+      }
+    });
+
+    // Add Late Joiner (With Optional New Color)
+    document.getElementById("add-participant-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const nameInput = document.getElementById("new-participant-name");
+      const colorNameInput = document.getElementById("late-joiner-color-name");
+      const colorHexInput = document.getElementById("late-joiner-color-hex");
+
+      const newName = nameInput.value.trim();
+      const extraColorName = colorNameInput.value.trim();
+      const extraColorHex = colorHexInput.value.trim() || "#f43f5e";
+      if (!newName || !currentEventData) return;
+
+      try {
+        await runTransaction(db, async (transaction) => {
+          const snap = await transaction.get(eventDocRef);
+          if (!snap.exists()) throw new Error("Event not found.");
+
+          const data = snap.data();
+          const participants = [...(data.participants || [])];
+          const colors = [...(Array.isArray(data.colors) ? data.colors : [])];
+          const allowDuplicates = Boolean(data.allowDuplicateColors);
+
+          if (participants.some(p => p.name.toLowerCase() === newName.toLowerCase())) {
+            throw new Error("That participant name is already in the list.");
+          }
+
+          if (extraColorName) {
+            if (!colors.some(c => (c.name || "").toLowerCase() === extraColorName.toLowerCase())) {
+              colors.push({ name: extraColorName, hex: extraColorHex });
+            }
+          }
+
+          if (!allowDuplicates && colors.length < participants.length + 1) {
+            throw new Error(
+              `Unique Color mode needs at least ${participants.length + 1} colors. Enter an optional new color next to their name!`
+            );
+          }
+
+          participants.push({
+            name: newName,
+            drawn: false,
+            colorName: null,
+            colorHex: null,
+            drawnAt: null,
+            resetCount: 0
+          });
+
+          transaction.update(eventDocRef, { participants, colors });
+        });
+
+        nameInput.value = "";
+        colorNameInput.value = "";
+        showToast(`${newName} added to the Color Bunotan!`, "success");
+      } catch (err) {
+        showToast(err.message || "Could not add participant.", "error");
+      }
+    });
+
+    // Copy Invite Message
+    document.getElementById("copy-link-btn").addEventListener("click", () => {
+      const title = currentEventData?.title || "Mystery Color Bunotan";
+      const notes = currentEventData?.notes ? `\n🎨 Theme Rules: ${currentEventData.notes}` : "";
+      const inviteMsg = `🎄 You're invited to our ${title}!${notes}\n\nOpen the link below, choose your name, and open your Mystery Box once to reveal your secret color theme:\n🔗 ${window.location.href}`;
+      copyTextFallback(inviteMsg);
+    });
+
+    // Reset Device Lock (Admin Only - Clears localStorage lock on current browser)
+    document.getElementById("reset-device-lock-btn").addEventListener("click", () => {
+      const eventId = currentEventData?.eventId || EVENT_DOC_ID;
+      clearDeviceLockedDraw(eventId);
+      showToast("Device lock cleared for this browser!", "success");
+      if (currentEventData) {
+        renderUnlockedDrawForm(currentEventData.participants || []);
+      }
+    });
+
+    // Reset Entire Event Modal Flow
+    document.getElementById("reset-event-btn").addEventListener("click", () => {
+      document.getElementById("reset-modal").classList.remove("hidden");
+    });
+
+    document.getElementById("cancel-reset-btn").addEventListener("click", () => {
+      document.getElementById("reset-modal").classList.add("hidden");
+    });
+
+    document.getElementById("confirm-reset-btn").addEventListener("click", async () => {
+      document.getElementById("reset-modal").classList.add("hidden");
+      try {
+        const oldEventId = currentEventData?.eventId || EVENT_DOC_ID;
+        await deleteDoc(eventDocRef);
+        clearDeviceLockedDraw(oldEventId);
+        isAdminAuthenticated = false;
+        showAdminSpoilers = false;
+        setupColorPool = DEFAULT_COLOR_PRESETS.map(c => ({ ...c }));
+        showToast("Color Bunotan reset! You can initialize a new event now.", "success");
+      } catch (err) {
+        showToast("Failed to reset event: " + err.message, "error");
+      }
+    });
+
+    // -------------------------------------------------------------
+    // 8. BOOTSTRAP FIREBASE AUTH + REAL-TIME FIRESTORE LISTENER
+    // -------------------------------------------------------------
+    async function initCloudApp() {
+      initSnow();
+      setCloudStatus("connecting", "Signing in anonymously...");
+
+      const withTimeout = (promise, ms = 8000) =>
+        Promise.race([
+          promise,
+          new Promise((_, reject) =>
+            setTimeout(
+              () => reject(new Error("Connection timed out. Check your internet or Firebase Anonymous Auth.")),
+              ms
+            )
+          )
+        ]);
+
+      try {
+        await withTimeout(signInAnonymously(auth), 8000);
+
+        onSnapshot(
+          eventDocRef,
+          (docSnap) => {
+            setCloudStatus("connected", "Cloud Sync Connected");
+            syncUIWithFirestore(docSnap.exists() ? docSnap.data() : null);
+          },
+          (error) => {
+            console.error("Firestore snapshot error:", error);
+            setCloudStatus("error", "Cloud Error: Check Firestore Rules");
+            showToast("Firestore error: " + error.message, "error");
+            syncUIWithFirestore(currentEventData);
+          }
+        );
+      } catch (err) {
+        console.error("Firebase Auth error:", err);
+        setCloudStatus("error", "Auth Error: Check Anonymous Sign-in");
+        showToast(err.message || "Please enable Anonymous Authentication in Firebase.", "error");
+        syncUIWithFirestore(currentEventData);
+      }
+    }
+
+    initCloudApp();
+  </script>
+</body>
+</html>
